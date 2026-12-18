@@ -1,155 +1,106 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PARTFINDER — IT Hardware Search</title>
-<style>
-* { box-sizing: border-box; }
-body {
-    margin: 0;
-    background: #0d1117;
-    color: #e6edf3;
-    font-family: Arial, sans-serif;
-}
-header {
-    padding: 22px 7%;
-    border-bottom: 1px solid #30363d;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-.logo { font-size: 24px; font-weight: bold; }
-.logo span { color: #3fb950; }
-.tag { color: #8b949e; font-size: 13px; }
-main {
-    max-width: 1050px;
-    margin: 65px auto;
-    padding: 0 22px;
-}
-h1 { font-size: 38px; margin-bottom: 10px; }
-.subtitle { color: #8b949e; margin-bottom: 35px; }
-.search {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 30px;
-}
-input {
-    flex: 1;
-    min-width: 0;
-    padding: 17px;
-    background: #161b22;
-    border: 1px solid #30363d;
-    border-radius: 8px;
-    color: white;
-    font-size: 16px;
-}
-button {
-    padding: 0 25px;
-    background: #238636;
-    color: white;
-    border: 0;
-    border-radius: 8px;
-    font-size: 15px;
-    cursor: pointer;
-}
-button:hover { background: #2ea043; }
-.panel {
-    background: #161b22;
-    border: 1px solid #30363d;
-    border-radius: 10px;
-    padding: 22px;
-    margin-top: 18px;
-}
-.panel h3 { margin-top: 0; }
-.features {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-    margin-top: 25px;
-}
-.feature {
-    background: #161b22;
-    border: 1px solid #30363d;
-    border-radius: 10px;
-    padding: 20px;
-}
-.feature p { color: #8b949e; font-size: 14px; }
-footer {
-    text-align: center;
-    color: #6e7681;
-    padding: 40px 15px;
-}
-@media(max-width:650px) {
-    .search { flex-direction: column; }
-    button { padding: 16px; }
-    .features { grid-template-columns: 1fr; }
-    h1 { font-size: 29px; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PARTFINDER — поиск и сравнение технических аналогов IT-оборудования.">
+  <title>PARTFINDER — поиск технических аналогов</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header>
-    <div class="logo">PART<span>FINDER</span></div>
-    <div class="tag">IT Hardware Search Engine</div>
-</header>
-
-<main>
-    <h1>Поиск IT-оборудования</h1>
-    <div class="subtitle">
-        Находи оборудование, сравнивай характеристики и подбирай аналоги.
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="PARTFINDER">
+      <span class="brand-mark">P</span>
+      <span>PART<span class="accent">FINDER</span></span>
+    </a>
+    <div class="topbar-right">
+      <span class="status-dot"></span>
+      <span>Локальный прототип</span>
     </div>
+  </header>
 
-    <div class="search">
-        <input id="query" placeholder="Введите модель или парт-номер...">
-        <button onclick="searchProduct()">Найти</button>
-    </div>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">IT HARDWARE ALTERNATIVE FINDER</div>
+      <h1>Найди технический <span class="accent">аналог</span></h1>
+      <p class="hero-copy">Укажи исходную модель — сравнивай оборудование по характеристикам, совместимости и критическим параметрам.</p>
+    </section>
 
-    <div class="panel" id="result">
-        <h3>Начни поиск</h3>
-        <p style="color:#8b949e">
-            Введи парт-номер оборудования, чтобы начать работу.
-        </p>
-    </div>
-
-    <div class="features">
-        <div class="feature">
-            <h3>🔎 Поиск</h3>
-            <p>Поиск оборудования по модели и парт-номеру.</p>
+    <section class="search-card">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">ШАГ 01</div>
+          <h2>Исходное оборудование</h2>
         </div>
-        <div class="feature">
-            <h3>⚖️ Аналоги</h3>
-            <p>Сравнение характеристик и подбор замен.</p>
+        <span class="pill">Поиск аналогов</span>
+      </div>
+
+      <form id="search-form">
+        <label for="model-input">Модель или парт-номер</label>
+        <div class="search-row">
+          <input id="model-input" name="model" type="search" placeholder="Например, модель или парт-номер" autocomplete="off" required>
+          <button class="primary-btn" type="submit">Найти аналоги <span aria-hidden="true">→</span></button>
         </div>
-        <div class="feature">
-            <h3>📊 Сравнение</h3>
-            <p>Анализ параметров и различий оборудования.</p>
+        <div class="form-grid">
+          <div>
+            <label for="category-select">Категория оборудования</label>
+            <select id="category-select">
+              <option value="auto">Определить автоматически</option>
+              <option value="network">Сетевое оборудование</option>
+              <option value="server">Серверы</option>
+              <option value="cpu">Процессоры</option>
+              <option value="memory">Оперативная память</option>
+              <option value="storage">SSD / HDD</option>
+              <option value="computer">ПК и ноутбуки</option>
+              <option value="peripheral">Периферия</option>
+              <option value="ups">ИБП и питание</option>
+              <option value="other">Другое IT-оборудование</option>
+            </select>
+          </div>
+          <div>
+            <label for="mode-select">Строгость подбора</label>
+            <select id="mode-select">
+              <option value="balanced">Сбалансированная</option>
+              <option value="strict">Строгая — важнее совместимость</option>
+              <option value="flexible">Гибкая — допускает отличия</option>
+            </select>
+          </div>
         </div>
-    </div>
-</main>
+      </form>
+      <div class="notice"><strong>Важно:</strong> демонстрационные записи ниже нужны для проверки интерфейса. Они не являются результатами реального поиска и не подтверждают совместимость оборудования.</div>
+    </section>
 
-<footer>PARTFINDER © 2026</footer>
+    <section id="results-section" class="results-section" hidden>
+      <div class="results-header">
+        <div>
+          <div class="eyebrow">ШАГ 02</div>
+          <h2>Кандидаты в аналоги</h2>
+          <p id="results-caption" class="muted"></p>
+        </div>
+        <div class="result-count" id="result-count">0 кандидатов</div>
+      </div>
+      <div id="source-summary" class="source-summary"></div>
+      <div id="results-list" class="results-list"></div>
+    </section>
 
-<script>
-function searchProduct() {
-    const query = document.getElementById("query").value.trim();
-    const result = document.getElementById("result");
+    <section class="how-card">
+      <div class="eyebrow">ПРИНЦИП РАБОТЫ</div>
+      <h2>Не просто похожее название</h2>
+      <div class="principles">
+        <article><span class="principle-icon">01</span><h3>Параметры</h3><p>Сопоставляем технические характеристики внутри одной категории.</p></article>
+        <article><span class="principle-icon">02</span><h3>Совместимость</h3><p>Отдельно проверяем критические параметры и ограничения.</p></article>
+        <article><span class="principle-icon">03</span><h3>Прозрачность</h3><p>Показываем, что совпало, что отличается и чего пока не знаем.</p></article>
+      </div>
+    </section>
 
-    if (!query) {
-        result.innerHTML = "<h3>Введите парт-номер</h3>";
-        return;
-    }
+    <footer>
+      <span>PARTFINDER</span>
+      <span>Прототип · Источники и автоматический поиск будут подключены отдельно</span>
+    </footer>
+  </main>
 
-    result.innerHTML = `
-        <h3>Запрос принят</h3>
-        <p>Искомое оборудование: <b></p>
-        <p style="color:#8b949e">
-        Поисковый модуль находится в разработке.
-        </p>
-    `;
-    result.querySelector("b").textContent = query;
-}
-</script>
+  <script src="js/catalog.js"></script>
+  <script src="js/compare.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

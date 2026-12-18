@@ -1,0 +1,89 @@
+[
+  {
+    "id": "network",
+    "name": "Сетевое оборудование",
+    "subcategories": [
+      "Коммутаторы",
+      "Маршрутизаторы",
+      "Точки доступа",
+      "Сетевые карты",
+      "SFP / трансиверы",
+      "Оптические модули"
+    ]
+  },
+  {
+    "id": "server",
+    "name": "Серверы",
+    "subcategories": [
+      "Rack",
+      "Tower",
+      "Blade",
+      "Серверные платформы"
+    ]
+  },
+  {
+    "id": "cpu",
+    "name": "Процессоры",
+    "subcategories": [
+      "Intel",
+      "AMD",
+      "Серверные CPU"
+    ]
+  },
+  {
+    "id": "memory",
+    "name": "Оперативная память",
+    "subcategories": [
+      "UDIMM",
+      "RDIMM",
+      "LRDIMM",
+      "ECC",
+      "Non-ECC"
+    ]
+  },
+  {
+    "id": "storage",
+    "name": "SSD / HDD",
+    "subcategories": [
+      "SATA SSD",
+      "NVMe SSD",
+      "SAS HDD",
+      "SATA HDD"
+    ]
+  },
+  {
+    "id": "computer",
+    "name": "ПК и ноутбуки",
+    "subcategories": [
+      "Ноутбуки",
+      "Рабочие станции",
+      "Неттопы",
+      "Моноблоки"
+    ]
+  },
+  {
+    "id": "peripheral",
+    "name": "Периферия",
+    "subcategories": [
+      "Мониторы",
+      "Клавиатуры",
+      "Мыши",
+      "Док-станции",
+      "Принтеры"
+    ]
+  },
+  {
+    "id": "ups",
+    "name": "ИБП и питание",
+    "subcategories": [
+      "ИБП",
+      "Блоки питания",
+      "PDU"
+    ]
+  },
+  {
+    "id": "other",
+    "name": "Другое IT-оборудование",
+    "subcategories": []
+  }
+]
