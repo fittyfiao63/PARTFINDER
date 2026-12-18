@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PARTFINDER — IT Hardware Search</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: Arial, sans-serif;
+}
+header {
+    padding: 22px 7%;
+    border-bottom: 1px solid #30363d;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.logo { font-size: 24px; font-weight: bold; }
+.logo span { color: #3fb950; }
+.tag { color: #8b949e; font-size: 13px; }
+main {
+    max-width: 1050px;
+    margin: 65px auto;
+    padding: 0 22px;
+}
+h1 { font-size: 38px; margin-bottom: 10px; }
+.subtitle { color: #8b949e; margin-bottom: 35px; }
+.search {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 17px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    color: white;
+    font-size: 16px;
+}
+button {
+    padding: 0 25px;
+    background: #238636;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+}
+button:hover { background: #2ea043; }
+.panel {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 22px;
+    margin-top: 18px;
+}
+.panel h3 { margin-top: 0; }
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 25px;
+}
+.feature {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 20px;
+}
+.feature p { color: #8b949e; font-size: 14px; }
+footer {
+    text-align: center;
+    color: #6e7681;
+    padding: 40px 15px;
+}
+@media(max-width:650px) {
+    .search { flex-direction: column; }
+    button { padding: 16px; }
+    .features { grid-template-columns: 1fr; }
+    h1 { font-size: 29px; }
+}
+</style>
+</head>
+<body>
+<header>
+    <div class="logo">PART<span>FINDER</span></div>
+    <div class="tag">IT Hardware Search Engine</div>
+</header>
+
+<main>
+    <h1>Поиск IT-оборудования</h1>
+    <div class="subtitle">
+        Находи оборудование, сравнивай характеристики и подбирай аналоги.
+    </div>
+
+    <div class="search">
+        <input id="query" placeholder="Введите модель или парт-номер...">
+        <button onclick="searchProduct()">Найти</button>
+    </div>
+
+    <div class="panel" id="result">
+        <h3>Начни поиск</h3>
+        <p style="color:#8b949e">
+            Введи парт-номер оборудования, чтобы начать работу.
+        </p>
+    </div>
+
+    <div class="features">
+        <div class="feature">
+            <h3>🔎 Поиск</h3>
+            <p>Поиск оборудования по модели и парт-номеру.</p>
+        </div>
+        <div class="feature">
+            <h3>⚖️ Аналоги</h3>
+            <p>Сравнение характеристик и подбор замен.</p>
+        </div>
+        <div class="feature">
+            <h3>📊 Сравнение</h3>
+            <p>Анализ параметров и различий оборудования.</p>
+        </div>
+    </div>
+</main>
+
+<footer>PARTFINDER © 2026</footer>
+
+<script>
+function searchProduct() {
+    const query = document.getElementById("query").value.trim();
+    const result = document.getElementById("result");
+
+    if (!query) {
+        result.innerHTML = "<h3>Введите парт-номер</h3>";
+        return;
+    }
+
+    result.innerHTML = `
+        <h3>Запрос принят</h3>
+        <p>Искомое оборудование: <b></p>
+        <p style="color:#8b949e">
+        Поисковый модуль находится в разработке.
+        </p>
+    `;
+    result.querySelector("b").textContent = query;
+}
+</script>
+</body>
+</html>
