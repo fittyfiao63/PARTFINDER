@@ -91,3 +91,15 @@ footer { display:flex;justify-content:space-between;gap:15px;color:#697989;font-
   .spec-grid { grid-template-columns:1fr 1fr; }
   footer { flex-direction:column; }
 }
+
+/* 0.3 */
+.verdict.improved { background:#183644;color:#6cc4f0; }
+.diff-list li.bad::before { color:var(--red); }
+.diff-list li.warn::before { color:var(--amber); }
+.why { margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2); }
+.why strong { font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em; }
+.why ul { margin:8px 0 0;padding:0;list-style:none;display:grid;gap:5px;font-size:12px;color:#c2ccd6; }
+.why li::before { content:"•";margin-right:8px; }
+.why li.bad::before { color:var(--red); }
+.why li.warn::before { color:var(--amber); }
+.why li.good::before { color:var(--green); }

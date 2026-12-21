@@ -1,4 +1,4 @@
-/* PARTFINDER 0.2: schemas for six network equipment subtypes. */
+/* PARTFINDER 0.3: schemas for six network equipment subtypes. */
 (function () {
   const schemas = {
     switch: {
@@ -7,12 +7,12 @@
         ["ports_rj45", "Количество RJ45-портов", "higher", "critical"],
         ["ports_sfp", "Количество SFP-портов", "higher", "important"],
         ["port_speed_mbps", "Скорость портов, Мбит/с", "higher", "critical"],
-        ["poe_type", "Стандарт PoE", "enum", "critical"],
+        ["poe_type", "Стандарт PoE", ["Нет", "PoE", "PoE+", "PoE++"], "critical"],
         ["poe_budget_w", "PoE-бюджет, Вт", "higher", "critical"],
-        ["layer", "Уровень L2/L3", "enum", "important"],
+        ["layer", "Уровень L2/L3", ["L2", "L2+", "L3"], "important"],
         ["switching_capacity_gbps", "Коммутационная ёмкость, Гбит/с", "higher", "important"],
         ["forwarding_rate_mpps", "Скорость пересылки, Mpps", "higher", "important"],
-        ["management", "Управление", "enum", "important"]
+        ["management", "Управление", ["Unmanaged", "Smart", "Managed"], "important"]
       ]
     },
     router: {
@@ -44,7 +44,7 @@
       label: "Трансивер / SFP",
       fields: [
         ["form_factor", "Форм-фактор", "enum", "critical"],
-        ["data_rate_mbps", "Скорость передачи, Мбит/с", "higher", "critical"],
+        ["data_rate_mbps", "Скорость передачи, Мбит/с", "enum", "critical"],
         ["fiber_type", "Тип волокна", "enum", "critical"],
         ["wavelength_nm", "Длина волны, нм", "enum", "critical"],
         ["reach_km", "Дальность, км", "higher", "important"],
@@ -60,7 +60,7 @@
         ["medium", "Среда передачи", "enum", "critical"],
         ["connector_a", "Разъём A", "enum", "critical"],
         ["connector_b", "Разъём B", "enum", "critical"],
-        ["length_m", "Длина, м", "higher", "important"],
+        ["length_m", "Длина, м", "enum", "important"],
         ["category", "Категория кабеля", "enum", "important"],
         ["fiber_type", "Тип волокна", "enum", "critical"],
         ["polarity", "Полярность", "enum", "important"],

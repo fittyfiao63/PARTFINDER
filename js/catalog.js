@@ -19,6 +19,12 @@ window.PARTFINDER_CATALOG = [
     specs:{ports_rj45:48,ports_sfp:4,port_speed_mbps:1000,poe_type:"Нет",poe_budget_w:0,layer:"L2",switching_capacity_gbps:104,forwarding_rate_mpps:77.4,management:"Managed"}
   },
   {
+    id:"demo-switch-d", category:"network", subtype:"switch",
+    brand:"Demo Plus", model:"DP-24G-4S-POE-PLUS", partNumber:"DP-24G-4S-POE-PLUS",
+    description:"Демонстрационный PoE-коммутатор с улучшенными параметрами",
+    specs:{ports_rj45:24,ports_sfp:4,port_speed_mbps:2500,poe_type:"PoE+",poe_budget_w:400,layer:"L2+",switching_capacity_gbps:128,forwarding_rate_mpps:95,management:"Managed"}
+  },
+  {
     id:"demo-ssd-a",category:"storage",brand:"Demo Storage",model:"PF-NVME-1T",partNumber:"PF-NVME-1T",
     description:"Демонстрационный NVMe SSD",
     specs:{capacity_gb:1000,interface:"PCIe 4.0 x4",form_factor:"M.2 2280",read_mbps:5000,write_mbps:4200,nand:"TLC",tbw:600}

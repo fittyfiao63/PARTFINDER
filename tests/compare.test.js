@@ -1,0 +1,64 @@
+// Запуск: node tests/compare.test.js
+global.window = {};
+require("../js/catalog.js");
+require("../js/network-schema.js");
+require("../js/network-rules.js");
+require("../js/compare.js");
+const { compare } = window.PARTFINDER_COMPARE;
+const cat = window.PARTFINDER_CATALOG;
+const byModel = m => cat.find(x => x.model === m);
+let fails = 0, total = 0;
+function t(name, got, want) { total++; const ok = got === want; if (!ok) fails++; console.log((ok ? "OK   " : "FAIL ") + name + (ok ? "" : "  ожидали=" + want + " получили=" + got)); }
+
+// --- Демо-каталог: коммутаторы (кейс из теста 0.2)
+const src = byModel("PF-SW-24P-4S");
+t("PoE 300 Вт против 370 Вт -> условный (раньше было «не подходит»)", compare(src, byModel("EX-24G-4S-POE")).verdict, "conditional");
+t("Коммутатор без PoE -> не подходит", compare(src, byModel("ST-48G-4X")).verdict, "no");
+t("Лучше по всем параметрам, ничего не хуже -> улучшенный", compare(src, byModel("DP-24G-4S-POE-PLUS")).verdict, "improved");
+t("Идентичная копия -> полный", compare(src, JSON.parse(JSON.stringify(src))).verdict, "full");
+t("Процент у условного аналога высокий, но статус не «полный»", compare(src, byModel("EX-24G-4S-POE")).score >= 90, true);
+t("Режим strict: PoE-бюджет ниже -> не подходит", compare(src, byModel("EX-24G-4S-POE"), "strict").verdict, "no");
+t("Режим flexible: коммутатор без PoE -> условный с предупреждением", compare(src, byModel("ST-48G-4X"), "flexible").verdict, "conditional");
+
+// --- Неизвестные данные не считаются совпадением
+const unk = JSON.parse(JSON.stringify(byModel("EX-24G-4S-POE"))); delete unk.specs.poe_type; unk.specs.poe_budget_w = 370;
+t("Нет данных по критическому PoE -> условный, не полный", compare(src, unk).verdict, "conditional");
+t("Подтипы разные -> не подходит", compare(src, { category: "network", subtype: "router", specs: {} }).verdict, "no");
+t("Разные категории -> не подходит", compare(src, byModel("PF-NVME-1T")).verdict, "no");
+
+// --- SSD / RAM
+t("SSD чуть медленнее, остальное равно -> условный", compare(byModel("PF-NVME-1T"), byModel("EF-P4-1TB")).verdict, "conditional");
+const ssdBad = JSON.parse(JSON.stringify(byModel("EF-P4-1TB"))); ssdBad.specs.interface = "SATA III";
+t("SSD с другим интерфейсом -> не подходит", compare(byModel("PF-NVME-1T"), ssdBad).verdict, "no");
+t("RAM идентичная -> полный", compare(byModel("PF-DDR5-32ECC"), byModel("ER-DDR5-32R")).verdict, "full");
+const ramNoEcc = JSON.parse(JSON.stringify(byModel("ER-DDR5-32R"))); ramNoEcc.specs.ecc = "Нет";
+t("RAM без ECC при исходном ECC -> не подходит", compare(byModel("PF-DDR5-32ECC"), ramNoEcc).verdict, "no");
+
+// --- Остальные 5 подтипов сети (фикстуры в тесте, не в каталоге)
+function mk(subtype, specs) { return { category: "network", subtype, specs }; }
+const fx = {
+  router: { wan_ports: 1, lan_ports: 4, port_speed_mbps: 1000, throughput_mbps: 900, vpn_throughput_mbps: 200, routing_protocols: ["OSPF", "BGP"], interfaces: ["RJ45", "SFP"], form_factor: "Rack" },
+  nic: { ports: 2, port_speed_mbps: 10000, interface: "PCIe 3.0 x8", connector: "SFP+", media: "Fiber", offloads: ["SR-IOV"], bracket: "Low Profile" },
+  transceiver: { form_factor: "SFP+", data_rate_mbps: 10000, fiber_type: "SM", wavelength_nm: 1310, reach_km: 10, connector: "LC", duplex: "Duplex", coding: ["10GBASE-LR"], compatibility: ["Cisco"] },
+  cable: { medium: "Fiber", connector_a: "LC", connector_b: "LC", length_m: 5, category: "OS2", fiber_type: "OS2", polarity: "A-B", shielding: "None" },
+  adapter: { interface: "USB-C", connector: "RJ45", port_speed_mbps: 2500, media: "Copper", ports: 1, power_delivery: "Нет", supported_standards: ["802.3bz"] }
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+Object.keys(fx).forEach(sub => {
+  const a = mk(sub, fx[sub]);
+  t(sub + ": идентичный -> полный", compare(a, mk(sub, clone(fx[sub]))).verdict, "full");
+});
+let c;
+c = clone(fx.router); c.throughput_mbps = 700; t("router: меньшая производительность -> условный", compare(mk("router", fx.router), mk("router", c)).verdict, "conditional");
+c = clone(fx.router); c.interfaces = ["RJ45"]; t("router: нет нужного интерфейса -> не подходит", compare(mk("router", fx.router), mk("router", c)).verdict, "no");
+c = clone(fx.nic); c.connector = "RJ45"; t("nic: другой разъём -> не подходит", compare(mk("nic", fx.nic), mk("nic", c)).verdict, "no");
+c = clone(fx.nic); c.ports = 4; t("nic: больше портов -> улучшенный", compare(mk("nic", fx.nic), mk("nic", c)).verdict, "improved");
+c = clone(fx.transceiver); c.wavelength_nm = 1550; t("transceiver: другая длина волны -> не подходит", compare(mk("transceiver", fx.transceiver), mk("transceiver", c)).verdict, "no");
+c = clone(fx.transceiver); c.reach_km = 40; t("transceiver: больше дальность -> улучшенный", compare(mk("transceiver", fx.transceiver), mk("transceiver", c)).verdict, "improved");
+c = clone(fx.cable); c.connector_b = "SC"; t("cable: другой разъём -> не подходит", compare(mk("cable", fx.cable), mk("cable", c)).verdict, "no");
+c = clone(fx.cable); c.length_m = 10; t("cable: другая длина -> условный", compare(mk("cable", fx.cable), mk("cable", c)).verdict, "conditional");
+c = clone(fx.adapter); c.port_speed_mbps = 1000; t("adapter: скорость ниже -> условный", compare(mk("adapter", fx.adapter), mk("adapter", c)).verdict, "conditional");
+c = clone(fx.adapter); c.interface = "USB-A"; t("adapter: другой интерфейс -> не подходит", compare(mk("adapter", fx.adapter), mk("adapter", c)).verdict, "no");
+
+console.log("\n" + (total - fails) + " / " + total + " тестов пройдено");
+process.exit(fails ? 1 : 0);
