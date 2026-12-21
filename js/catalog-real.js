@@ -45,6 +45,17 @@
       description: "64 ГБ DDR5-6400 ECC RDIMM, 1.1 В; организация рангов в источниках не указана", verified: V,
       sources: [{ kind: "retailer", title: "Newegg — M321R8GA0PB2-CCP", url: "https://www.newegg.com/p/2RC-0034-00DH6" }],
       specs: { generation: "DDR5", capacity_gb: 64, speed_mts: 6400, ecc: "Да", registered: "RDIMM", form_factor: "DIMM", voltage_v: 1.1 } }
+    ,
+    { id: "mic-2047", category: "memory", brand: "Micron", model: "MTC40F2047S1RC64BB1", partNumber: "MTC40F2047S1RC64BB1",
+      description: "128 ГБ DDR5-6400 ECC RDIMM, 2Rx4, 1.1 В. У продавцов встречаются варианты парт-номера с суффиксами R и T, чем они отличаются — не выяснено.",
+      verified: V, specs: { generation: "DDR5", capacity_gb: 128, speed_mts: 6400, ecc: "Да", registered: "RDIMM", form_factor: "DIMM", rank_org: "2Rx4", voltage_v: 1.1 },
+      sources: [{ kind: "retailer", title: "Fusion Worldwide — MTC40F2047S1RC64BB1", url: "https://www.fusionww.com/shop/product/4269946/MTC40F2047S1RC64BB1" },
+                { kind: "retailer", title: "Compute and More — MTC40F2047S1RC64BB1", url: "https://computeandmore.com/en/products/micron-mtc40f2047s1rc64bb1-128gb-1x128gb-6400mhz-ecc-ecc" }] },
+    { id: "mic-2046", category: "memory", brand: "Micron", model: "MTC40F2046S1RC72BH1", partNumber: "MTC40F2046S1RC72BH1",
+      description: "64 ГБ DDR5 ECC RDIMM, 2Rx4, 1.1 В. Источники расходятся по скорости: Express Computer Systems указывает 7200 MT/s (это совпадает с кодом RC72 в парт-номере), DigiKey — 4800 MT/s. В записи принято 7200, требуется проверка по даташиту Micron.",
+      verified: V, specs: { generation: "DDR5", capacity_gb: 64, speed_mts: 7200, ecc: "Да", registered: "RDIMM", form_factor: "DIMM", rank_org: "2Rx4", voltage_v: 1.1 },
+      sources: [{ kind: "retailer", title: "Express Computer Systems — MTC40F2046S1RC72BH1", url: "https://expresscomputersystems.com/collections/all/products/mtc40f2046s1rc72bh1" },
+                { kind: "retailer", title: "DigiKey — MTC40F2046S1RC72BH1 (указана скорость 4800)", url: "https://www.digikey.co.uk/en/products/detail/micron-technology-inc/MTC40F2046S1RC72BH1/29305939" }] }
   ];
   window.PARTFINDER_CATALOG = (window.PARTFINDER_CATALOG || []).concat(REAL);
 })();

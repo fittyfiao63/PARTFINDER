@@ -77,5 +77,10 @@ t("RAM: нет данных по рангам -> всё равно полный,
 t("RAM Samsung -> DDR5 без ECC -> не подходит", (function(){const c=JSON.parse(JSON.stringify(M("M321R8GA0EB2-CCP")));c.specs.ecc="Нет";return compare(M("M321R8GA0EB2-CCP"),c).verdict;})(), "no");
 t("Русские подписи полей есть", window.PARTFINDER_COMPARE.fieldLabels(M("ST8000VX009")).recording, "Технология записи (CMR/SMR)");
 
+// --- 0.5 (этап 2): Micron
+t("Micron 64 ГБ 7200 -> Samsung 64 ГБ 6400: ничего не хуже, скорость выше -> улучшенный", compare(M("M321R8GA0EB2-CCP"), M("MTC40F2046S1RC72BH1")).verdict.startsWith("improved") || compare(M("M321R8GA0EB2-CCP"), M("MTC40F2046S1RC72BH1")).verdict === "improved", true);
+t("Micron 128 ГБ -> 64 ГБ: меньше ёмкость -> условный", compare(M("MTC40F2047S1RC64BB1"), M("MTC40F2046S1RC72BH1")).verdict, "conditional");
+t("Samsung 64 ГБ -> Micron 128 ГБ: больше ёмкость -> улучшенный", compare(M("M321R8GA0EB2-CCP"), M("MTC40F2047S1RC64BB1")).verdict, "improved");
+
 console.log("\n" + (total - fails) + " / " + total + " тестов пройдено");
 process.exit(fails ? 1 : 0);
