@@ -1,101 +1,64 @@
+/* PARTFINDER 0.2: category-aware comparison engine. */
 (function () {
   const DEFINITIONS = {
-    network: {
-      label: "Сетевое оборудование",
-      fields: [
-        ["ports_rj45", "RJ45-порты", "critical"],
-        ["ports_sfp", "SFP-порты", "important"],
-        ["port_speed", "Скорость портов", "critical"],
-        ["poe", "PoE", "critical"],
-        ["poe_budget_w", "PoE-бюджет, Вт", "important"],
-        ["layer", "Уровень управления", "important"],
-        ["switching_capacity_gbps", "Коммутационная ёмкость, Гбит/с", "important"]
-      ]
-    },
-    storage: {
-      label: "SSD / HDD",
-      fields: [
-        ["capacity_gb", "Ёмкость, ГБ", "critical"],
-        ["interface", "Интерфейс", "critical"],
-        ["form_factor", "Форм-фактор", "critical"],
-        ["read_mbps", "Чтение, МБ/с", "important"],
-        ["write_mbps", "Запись, МБ/с", "important"],
-        ["nand", "Тип памяти NAND", "important"],
-        ["tbw", "Ресурс TBW", "important"]
-      ]
-    },
-    memory: {
-      label: "Оперативная память",
-      fields: [
-        ["generation", "Поколение DDR", "critical"],
-        ["capacity_gb", "Ёмкость, ГБ", "important"],
-        ["speed_mts", "Скорость, MT/s", "important"],
-        ["ecc", "ECC", "critical"],
-        ["registered", "Тип модуля", "critical"],
-        ["form_factor", "Форм-фактор", "critical"]
-      ]
-    }
+    storage: { fields: [
+      ["capacity_gb","Ёмкость, ГБ","higher","critical"],
+      ["interface","Интерфейс","enum","critical"],
+      ["form_factor","Форм-фактор","enum","critical"],
+      ["read_mbps","Чтение, МБ/с","higher","important"],
+      ["write_mbps","Запись, МБ/с","higher","important"],
+      ["nand","Тип NAND","enum","important"],
+      ["tbw","Ресурс TBW","higher","important"]
+    ]},
+    memory: { fields: [
+      ["generation","Поколение DDR","enum","critical"],
+      ["capacity_gb","Ёмкость, ГБ","higher","important"],
+      ["speed_mts","Скорость, MT/s","higher","important"],
+      ["ecc","ECC","enum","critical"],
+      ["registered","Тип модуля","enum","critical"],
+      ["form_factor","Форм-фактор","enum","critical"]
+    ]}
   };
-
-  function compare(source, candidate, mode) {
-    const definition = DEFINITIONS[source.category];
-    if (!definition || candidate.category !== source.category) {
-      return { score: 0, verdict: "no", verdictText: "Категории не совпадают", details: ["Сравнение по этой категории ещё не настроено."] };
-    }
-
-    let earned = 0;
-    let possible = 0;
-    let criticalMismatch = false;
-    const details = [];
-
-    definition.fields.forEach(([key, label, importance]) => {
-      const a = source.specs[key];
-      const b = candidate.specs[key];
-      if (a === undefined || b === undefined || a === null || b === null) {
-        details.push({ type: "unknown", text: `${label}: недостаточно данных для сравнения.` });
-        return;
+  function compareGeneric(source, candidate, mode) {
+    const def = DEFINITIONS[source.category];
+    let earned=0, possible=0, criticalMismatch=false, criticalUnknown=false;
+    const details=[];
+    def.fields.forEach(([key,label,direction,importance]) => {
+      const a=source.specs && source.specs[key], b=candidate.specs && candidate.specs[key];
+      if (a == null || b == null || a === "" || b === "") {
+        if (importance==="critical") criticalUnknown=true;
+        details.push({type:"unknown",text:label+": недостаточно данных; не учтено в оценке."}); return;
       }
-
-      const weight = importance === "critical" ? 3 : 1;
-      possible += weight;
-      let ratio = 0;
-      let match = false;
-
-      if (typeof a === "number" && typeof b === "number") {
-        if (a === b) { ratio = 1; match = true; }
-        else {
-          const larger = Math.max(Math.abs(a), Math.abs(b), 1);
-          const smaller = Math.min(Math.abs(a), Math.abs(b));
-          ratio = smaller / larger;
-          match = ratio >= (mode === "strict" ? 0.98 : 0.85);
-          if (mode === "flexible" && ratio >= 0.7) match = true;
-        }
-      } else {
-        match = String(a).toLowerCase() === String(b).toLowerCase();
-        ratio = match ? 1 : 0;
-      }
-
-      earned += weight * ratio;
-      if (!match) {
-        if (importance === "critical") criticalMismatch = true;
-        details.push({ type: importance === "critical" ? "bad" : "warn", text: `${label}: исходная модель — ${a}; кандидат — ${b}.` });
-      } else {
-        details.push({ type: "good", text: `${label}: совпадает (${a}).` });
-      }
+      const weight=importance==="critical"?4:1; possible+=weight;
+      let ratio=0, match=false, improved=false;
+      if (direction==="higher" && typeof a==="number" && typeof b==="number") {
+        if (b>=a) {ratio=1;match=true;improved=b>a;}
+        else {ratio=a===0?0:b/a;match=ratio >= (mode==="strict"?0.98:0.85);}
+      } else {match=String(a).toLowerCase()===String(b).toLowerCase();ratio=match?1:0;}
+      earned+=weight*ratio;
+      if (!match && importance==="critical") criticalMismatch=true;
+      details.push(match
+        ? {type:"good",text:label+": "+(improved?"не хуже / лучше":"совпадает")+" ("+b+")."}
+        : {type:importance==="critical"?"bad":"warn",text:label+": исходная модель — "+a+"; кандидат — "+b+"."});
     });
-
-    const score = possible ? Math.round((earned / possible) * 100) : 0;
-    let verdict = "conditional";
-    let verdictText = "Условный аналог";
-    if (criticalMismatch && mode !== "flexible") {
-      verdict = "no";
-      verdictText = "Есть критическое отличие";
-    } else if (score >= 95 && !criticalMismatch) {
-      verdict = "full";
-      verdictText = "Высокое соответствие по известным параметрам";
-    }
-    return { score, verdict, verdictText, details };
+    const score=possible?Math.round(earned/possible*100):0;
+    let verdict="conditional", verdictText="Условный аналог";
+    if (criticalMismatch) {
+      verdict="no"; verdictText="Не подходит: критическое несовпадение";
+      if (mode==="flexible") {verdict="conditional";verdictText="Условный аналог: критическое отличие";}
+    } else if (criticalUnknown) verdictText="Условный аналог: не все критические данные известны";
+    else if (score>=95) {verdict="full";verdictText="Полный аналог по проверенным параметрам";}
+    else if (score>=80) {verdict="improved";verdictText="Улучшенный / близкий аналог";}
+    return {score,verdict,verdictText,details};
   }
-
-  window.PARTFINDER_COMPARE = { compare, definitions: DEFINITIONS };
+  function compare(source,candidate,mode) {
+    if (!source || !candidate || source.category!==candidate.category)
+      return {score:0,verdict:"no",verdictText:"Категории не совпадают",details:[{type:"bad",text:"Сравнение возможно только внутри одной категории."}]};
+    if (source.category==="network") {
+      return window.PARTFINDER_NETWORK_RULES.compare(source,candidate,mode);
+    }
+    if (DEFINITIONS[source.category]) return compareGeneric(source,candidate,mode);
+    return {score:0,verdict:"conditional",verdictText:"Алгоритм для этой категории ещё не подключён",details:[{type:"unknown",text:"Результаты для этой категории пока не рассчитываются."}]};
+  }
+  window.PARTFINDER_COMPARE={compare,definitions:DEFINITIONS};
 })();
