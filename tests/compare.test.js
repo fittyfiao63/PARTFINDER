@@ -1,6 +1,7 @@
 // Запуск: node tests/compare.test.js
 global.window = {};
 require("../js/catalog.js");
+require("../js/catalog-real.js");
 require("../js/network-schema.js");
 require("../js/network-rules.js");
 require("../js/compare.js");
@@ -59,6 +60,22 @@ c = clone(fx.cable); c.connector_b = "SC"; t("cable: другой разъём -
 c = clone(fx.cable); c.length_m = 10; t("cable: другая длина -> условный", compare(mk("cable", fx.cable), mk("cable", c)).verdict, "conditional");
 c = clone(fx.adapter); c.port_speed_mbps = 1000; t("adapter: скорость ниже -> условный", compare(mk("adapter", fx.adapter), mk("adapter", c)).verdict, "conditional");
 c = clone(fx.adapter); c.interface = "USB-A"; t("adapter: другой интерфейс -> не подходит", compare(mk("adapter", fx.adapter), mk("adapter", c)).verdict, "no");
+
+
+// --- 0.4: реальные записи
+const M = m => byModel(m);
+t("SNR 48-POE -> 24-POE: меньше портов и PoE-бюджета -> условный", compare(M("SNR-S2989G-48TX-POE"), M("SNR-S2989G-24TX-POE")).verdict, "conditional");
+t("SNR 48-POE -> 48TX без PoE -> не подходит", compare(M("SNR-S2989G-48TX-POE"), M("SNR-S2989G-48TX")).verdict, "no");
+t("SNR 24-POE -> 48-POE: больше портов и бюджета -> улучшенный", compare(M("SNR-S2989G-24TX-POE"), M("SNR-S2989G-48TX-POE")).verdict, "improved");
+t("HDD 8 ТБ -> 6 ТБ -> условный (меньше ёмкость)", compare(M("ST8000VX009"), M("ST6000VX008")).verdict, "conditional");
+t("HDD 6 ТБ -> 8 ТБ -> улучшенный", compare(M("ST6000VX008"), M("ST8000VX009")).verdict, "improved");
+t("HDD -> SSD: разные подтипы -> не подходит", compare(M("ST8000VX009"), M("PF-NVME-1T")).verdict, "no");
+const hddSmr = JSON.parse(JSON.stringify(M("ST6000VX008"))); hddSmr.specs.recording = "SMR";
+t("HDD CMR -> SMR -> не подходит", compare(M("ST6000VX008"), hddSmr).verdict, "no");
+const rm = compare(M("M321R8GA0EB2-CCP"), M("M321R8GA0PB2-CCP"));
+t("RAM: нет данных по рангам -> всё равно полный, но с пометкой", rm.verdict === "full" && rm.verdictText.includes("не все параметры известны"), true);
+t("RAM Samsung -> DDR5 без ECC -> не подходит", (function(){const c=JSON.parse(JSON.stringify(M("M321R8GA0EB2-CCP")));c.specs.ecc="Нет";return compare(M("M321R8GA0EB2-CCP"),c).verdict;})(), "no");
+t("Русские подписи полей есть", window.PARTFINDER_COMPARE.fieldLabels(M("ST8000VX009")).recording, "Технология записи (CMR/SMR)");
 
 console.log("\n" + (total - fails) + " / " + total + " тестов пройдено");
 process.exit(fails ? 1 : 0);

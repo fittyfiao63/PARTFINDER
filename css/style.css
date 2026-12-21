@@ -103,3 +103,12 @@ footer { display:flex;justify-content:space-between;gap:15px;color:#697989;font-
 .why li.bad::before { color:var(--red); }
 .why li.warn::before { color:var(--amber); }
 .why li.good::before { color:var(--green); }
+
+/* 0.4: источники */
+.sources { margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted); }
+.sources ul { margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px; }
+.sources a { color:#8fb8e8; }
+.badge { display:inline-block;border-radius:5px;padding:2px 7px;font-size:10px;font-weight:700; }
+.badge.ok { background:#173a2a;color:var(--green); }
+.badge.warn { background:#3b301c;color:var(--amber); }
+.why li.unknown::before { color:var(--muted); }

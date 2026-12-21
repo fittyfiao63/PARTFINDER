@@ -45,3 +45,4 @@ window.PARTFINDER_CATALOG = [
     specs:{generation:"DDR5",capacity_gb:32,speed_mts:4800,ecc:"Да",registered:"RDIMM",form_factor:"DIMM"}
   }
 ];
+window.PARTFINDER_CATALOG.forEach(function (x) { x.demo = true; });

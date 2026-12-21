@@ -1,4 +1,4 @@
-/* PARTFINDER 0.3: единый движок сравнения для всех категорий.
+/* PARTFINDER 0.4: единый движок сравнения для всех категорий.
    Принципы:
    1) Статус пригодности и процент совпадения — независимые оценки.
    2) «Не подходит» — только при отсутствии функции или физической/протокольной несовместимости.
@@ -6,7 +6,7 @@
    4) Неизвестные данные никогда не считаются совпадением. */
 (function () {
   const DEFINITIONS = {
-    storage: { label: "SSD / HDD", fields: [
+    "storage:ssd": { label: "SSD", fields: [
       ["capacity_gb", "Ёмкость, ГБ", "higher", "critical"],
       ["interface", "Интерфейс", "enum", "critical"],
       ["form_factor", "Форм-фактор", "enum", "critical"],
@@ -15,15 +15,29 @@
       ["nand", "Тип NAND", "enum", "important"],
       ["tbw", "Ресурс TBW", "higher", "important"]
     ]},
+    "storage:hdd": { label: "HDD", fields: [
+      ["capacity_gb", "Ёмкость, ГБ", "higher", "critical"],
+      ["interface", "Интерфейс", "enum", "critical"],
+      ["form_factor", "Форм-фактор", "enum", "critical"],
+      ["recording", "Технология записи (CMR/SMR)", "enum", "critical"],
+      ["purpose", "Назначение", "enum", "important"],
+      ["rpm", "Скорость вращения, об/мин", "higher", "important"],
+      ["cache_mb", "Кэш, МБ", "higher", "important"],
+      ["sustained_mbps", "Макс. скорость передачи, МБ/с", "higher", "important"],
+      ["workload_tb_year", "Рабочая нагрузка, ТБ/год", "higher", "important"]
+    ]},
     memory: { label: "Оперативная память", fields: [
       ["generation", "Поколение DDR", "enum", "critical"],
       ["capacity_gb", "Ёмкость, ГБ", "higher", "important"],
       ["speed_mts", "Скорость, MT/s", "higher", "important"],
       ["ecc", "ECC", "enum", "critical"],
       ["registered", "Тип модуля", "enum", "critical"],
-      ["form_factor", "Форм-фактор", "enum", "critical"]
+      ["form_factor", "Форм-фактор", "enum", "critical"],
+      ["rank_org", "Ранги и организация (напр. 2Rx4)", "enum", "important"],
+      ["voltage_v", "Напряжение, В", "enum", "important"]
     ]}
   };
+  DEFINITIONS.storage = DEFINITIONS["storage:ssd"];
   const WEIGHT = { critical: 3, important: 1 };
   const VERDICT_RANK = { full: 0, improved: 1, conditional: 2, no: 3 };
   const NONE_WORDS = ["нет", "none", "no", "-"];
@@ -69,23 +83,24 @@
   function compare(source, candidate, mode) {
     mode = mode || "balanced";
     if (!source || !candidate || source.category !== candidate.category) return fail("категории не совпадают, сравнение возможно только внутри одной категории.");
+    if (source.category !== "network" && source.subtype && candidate.subtype !== source.subtype) return fail("разные подтипы (" + source.subtype + " и " + (candidate.subtype || "не указан") + ").");
     let def;
     if (source.category === "network") {
       const r = window.PARTFINDER_NETWORK_RULES.resolve(source, candidate);
       if (r.error) return fail(r.error);
       def = r.def;
-    } else def = DEFINITIONS[source.category];
+    } else def = DEFINITIONS[source.category + (source.subtype ? ":" + source.subtype : "")] || DEFINITIONS[source.category];
     if (!def) return { score: 0, coverage: { known: 0, total: 0 }, verdict: "conditional", verdictText: "Алгоритм для этой категории ещё не подключён",
       summary: [], details: [{ type: "unknown", text: "Результаты для этой категории пока не рассчитываются." }] };
 
-    const details = [], blocks = [], warns = [], unknownCritical = [], betters = [];
+    const details = [], blocks = [], warns = [], unknownCritical = [], unknownImportant = [], betters = [];
     let earned = 0, possible = 0, known = 0;
 
     def.fields.forEach(([key, label, direction, importance]) => {
       const a = source.specs && source.specs[key], b = candidate.specs && candidate.specs[key];
       if (empty(a) || empty(b)) {
         details.push({ type: "unknown", text: label + ": нет данных — не засчитано как совпадение." });
-        if (importance === "critical") unknownCritical.push(label + " — нет данных");
+        if (importance === "critical") unknownCritical.push(label + " — нет данных"); else unknownImportant.push(label);
         return;
       }
       const r = compareField(a, b, direction);
@@ -125,9 +140,16 @@
     blocks.forEach(t => summary.push({ type: "bad", text: t }));
     warns.forEach(t => summary.push({ type: "warn", text: t }));
     unknownCritical.forEach(t => summary.push({ type: "unknown", text: t }));
-    if (betters.length) summary.push({ type: "good", text: "Лучше исходного: " + betters.join(", ") });
+    if (betters.length) summary.push({ type: "good", text: "Лучше исходного: " + betters.join("; ") });
+    if (unknownImportant.length) summary.push({ type: "unknown", text: "Нет данных: " + unknownImportant.join("; ") });
+    if (unknownImportant.length && (verdict === "full" || verdict === "improved")) verdictText += " · не все параметры известны";
     return { score, coverage: { known, total: def.fields.length }, verdict, verdictText, summary, details };
   }
 
-  window.PARTFINDER_COMPARE = { compare, definitions: DEFINITIONS, verdictRank: VERDICT_RANK };
+  function fieldLabels(item) {
+    const def = item.category === "network" ? (window.PARTFINDER_NETWORK_SCHEMA || {})[item.subtype]
+      : (DEFINITIONS[item.category + (item.subtype ? ":" + item.subtype : "")] || DEFINITIONS[item.category]);
+    const m = {}; (def ? def.fields : []).forEach(f => { m[f[0]] = f[1]; }); return m;
+  }
+  window.PARTFINDER_COMPARE = { compare, fieldLabels, definitions: DEFINITIONS, verdictRank: VERDICT_RANK };
 })();
