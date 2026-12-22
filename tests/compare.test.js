@@ -82,5 +82,18 @@ t("Micron 64 ГБ 7200 -> Samsung 64 ГБ 6400: ничего не хуже, ск
 t("Micron 128 ГБ -> 64 ГБ: меньше ёмкость -> условный", compare(M("MTC40F2047S1RC64BB1"), M("MTC40F2046S1RC72BH1")).verdict, "conditional");
 t("Samsung 64 ГБ -> Micron 128 ГБ: больше ёмкость -> улучшенный", compare(M("M321R8GA0EB2-CCP"), M("MTC40F2047S1RC64BB1")).verdict, "improved");
 
+// --- 0.6 (этап 3a): мониторы
+const MSI = M("PRO MP275QPDG"), IRB = M("SmartView ISM27FIDT");
+t("Монитор MSI -> IRBIS: нет USB-C входа -> не подходит", compare(MSI, IRB).verdict, "no");
+t("Монитор IRBIS -> MSI: нет сенсора и VGA -> не подходит", compare(IRB, MSI).verdict, "no");
+t("Монитор MSI -> Philips 276B1: частота и PD ниже -> условный", compare(MSI, M("276B1")).verdict, "conditional");
+t("Монитор MSI -> iiyama: PD 65 против 98 -> условный", compare(MSI, M("ProLite XUB2797QSN-B2")).verdict, "conditional");
+t("Монитор MSI -> Dell: нет данных по видеовходам -> условный", compare(MSI, M("Pro P2726DEV")).verdict, "conditional");
+const ma = compare(MSI, M("VA27ACFSN"));
+t("Монитор MSI -> ASUS: полный по известным, с пометкой", ma.verdict === "full" && ma.verdictText.includes("не все параметры известны"), true);
+const touchMon = JSON.parse(JSON.stringify(M("VA27ACFSN"))); touchMon.specs.touch = "Да";
+t("Монитор: у кандидата есть сенсор, у исходного нет -> не хуже (улучшение)", compare(M("VA27ACFSN"), touchMon).verdict === "improved", true);
+t("Монитор 24 дюйма вместо 27 -> не подходит", (function(){const c=JSON.parse(JSON.stringify(MSI));c.specs.diagonal_in=24;return compare(MSI,c).verdict;})(), "no");
+
 console.log("\n" + (total - fails) + " / " + total + " тестов пройдено");
 process.exit(fails ? 1 : 0);

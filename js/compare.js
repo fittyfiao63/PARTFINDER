@@ -1,4 +1,4 @@
-/* PARTFINDER 0.4: единый движок сравнения для всех категорий.
+/* PARTFINDER 0.6: единый движок сравнения для всех категорий.
    Принципы:
    1) Статус пригодности и процент совпадения — независимые оценки.
    2) «Не подходит» — только при отсутствии функции или физической/протокольной несовместимости.
@@ -25,6 +25,19 @@
       ["cache_mb", "Кэш, МБ", "higher", "important"],
       ["sustained_mbps", "Макс. скорость передачи, МБ/с", "higher", "important"],
       ["workload_tb_year", "Рабочая нагрузка, ТБ/год", "higher", "important"]
+    ]},
+    monitor: { label: "Монитор", fields: [
+      ["diagonal_in", "Диагональ, дюймы", "enum", "critical"],
+      ["touch", "Сенсорный экран", ["Нет", "Да"], "critical"],
+      ["video_inputs", "Видеовходы", "set", "critical"],
+      ["resolution", "Разрешение", ["1280x1024", "1920x1080", "2560x1440", "3840x2160"], "important"],
+      ["panel_type", "Тип матрицы", "enum", "important"],
+      ["refresh_hz", "Частота обновления, Гц", "higher", "important"],
+      ["usbc_pd_w", "USB-C: мощность зарядки, Вт", "higher", "important"],
+      ["webcam", "Веб-камера", ["Нет", "Да"], "important"],
+      ["lan", "LAN (RJ-45)", ["Нет", "Да"], "important"],
+      ["speakers", "Встроенные колонки", ["Нет", "Да"], "important"],
+      ["ergonomics", "Регулировки подставки", "set", "important"]
     ]},
     memory: { label: "Оперативная память", fields: [
       ["generation", "Поколение DDR", "enum", "critical"],
@@ -151,5 +164,6 @@
       : (DEFINITIONS[item.category + (item.subtype ? ":" + item.subtype : "")] || DEFINITIONS[item.category]);
     const m = {}; (def ? def.fields : []).forEach(f => { m[f[0]] = f[1]; }); return m;
   }
-  window.PARTFINDER_COMPARE = { compare, fieldLabels, definitions: DEFINITIONS, verdictRank: VERDICT_RANK };
+  function supported(category) { return category === "network" || !!DEFINITIONS[category] || Object.keys(DEFINITIONS).some(k => k.indexOf(category + ":") === 0); }
+  window.PARTFINDER_COMPARE = { compare, fieldLabels, supported, definitions: DEFINITIONS, verdictRank: VERDICT_RANK };
 })();

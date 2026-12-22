@@ -17,6 +17,9 @@
     { kind: "retailer", title: "Fusion Worldwide — M321R8GA0EB2-CCP", url: "https://www.fusionww.com/shop/product/4264985/M321R8GA0EB2-CCP" },
     { kind: "retailer", title: "LambdaTek — M321R8GA0EB2-CCP", url: "https://www.lambda-tek.com/Samsung-M321R8GA0EB2-CCP-sh/B51605966" }
   ];
+  function mon(id, brand, model, pn, desc, specs, sources) {
+    return { id, category: "monitor", brand, model, partNumber: pn, description: desc, verified: V, sources, specs };
+  }
   const REAL = [
     // --- Коммутаторы SNR S2989G (производитель) ---
     sw("snr-48tx-poe", "SNR-S2989G-48TX-POE", "Управляемый L2 коммутатор, 48 × GbE PoE, 4 × SFP+ (1/10G); PoE 802.3af/at",
@@ -56,6 +59,34 @@
       verified: V, specs: { generation: "DDR5", capacity_gb: 64, speed_mts: 7200, ecc: "Да", registered: "RDIMM", form_factor: "DIMM", rank_org: "2Rx4", voltage_v: 1.1 },
       sources: [{ kind: "retailer", title: "Express Computer Systems — MTC40F2046S1RC72BH1", url: "https://expresscomputersystems.com/collections/all/products/mtc40f2046s1rc72bh1" },
                 { kind: "retailer", title: "DigiKey — MTC40F2046S1RC72BH1 (указана скорость 4800)", url: "https://www.digikey.co.uk/en/products/detail/micron-technology-inc/MTC40F2046S1RC72BH1/29305939" }] }
+    ,
+    // --- Мониторы (этап 3a) ---
+    mon("msi-mp275qpdg", "MSI", "PRO MP275QPDG", "9S6-3PC8CM-005",
+      "27\" QHD IPS 100 Гц, USB-C (до 98 Вт), 2×HDMI, DP, веб-камера, USB-хаб, LAN, колонки",
+      { diagonal_in: 27, touch: "Нет", video_inputs: ["HDMI", "DisplayPort", "USB-C"], resolution: "2560x1440", panel_type: "IPS", refresh_hz: 100, usbc_pd_w: 98, webcam: "Да", lan: "Да", speakers: "Да", ergonomics: ["Наклон", "Поворот", "Высота", "Pivot"] },
+      [{ kind: "retailer", title: "Ф-Центр — MSI PRO MP275QPDG", url: "https://fcenter.ru/product/goods/167366-Monitor_27_0_MSI_PRO_MP275QPDG_9S6_3PC8CM_005_2560x1440_IPS_chernyj" },
+       { kind: "retailer", title: "Apltech — MSI PRO MP275QPDG", url: "https://www.apltech.ru/tovar/556776/msi-pro-mp275qpdg-9s6-3pc8cm-005" }]),
+    mon("irbis-ism27fidt", "IRBIS", "SmartView ISM27FIDT", "ISM27FIDT",
+      "27\" сенсорный монитор Full HD IPS 75 Гц, VGA/HDMI/DP, USB, колонки, регулировка подставки",
+      { diagonal_in: 27, touch: "Да", video_inputs: ["VGA", "HDMI", "DisplayPort"], resolution: "1920x1080", panel_type: "IPS", refresh_hz: 75, usbc_pd_w: 0, speakers: "Да", ergonomics: ["Наклон", "Поворот", "Высота", "Pivot"] },
+      [{ kind: "retailer", title: "RITM-IT — IRBIS ISM27FIDT", url: "https://www.ritm-it.ru/mnt/irbis/monitori-professionalnie-paneli-92855/25-32-105788/ISM27FIDT-458980.htm" },
+       { kind: "retailer", title: "NIX — IRBIS ISM27FIDT", url: "https://www.nix.ru/autocatalog/lcd_other/27-ZHK-monitor-IRBIS-SmartView-ISM27FIDT-s-povorotom-ekrana-Touch-LCD-1920x1080-D-Sub-HDMI-DP_754469.html" }]),
+    mon("dell-p2726dev", "Dell", "Pro P2726DEV", "P2726DEV",
+      "27\" QHD IPS 100 Гц, USB-C 90 Вт, RJ-45 1GbE, веб-камера. Полный список видеовходов в источнике не найден.",
+      { diagonal_in: 27, touch: "Нет", resolution: "2560x1440", panel_type: "IPS", refresh_hz: 100, usbc_pd_w: 90, webcam: "Да", lan: "Да" },
+      [{ kind: "manufacturer", title: "Dell — Pro P 27 USB-C Hub Webcam Monitor P2726DEV", url: "https://www.dell.com/en-us/shop/-/apd/-/p2726dev/HGJFX" }], "manufacturer"),
+    mon("philips-276b1", "Philips", "276B1", "276B1/01",
+      "27\" QHD, USB-C 90 Вт, RJ-45, DP 1.4 + 2×HDMI 1.4. Тип матрицы и веб-камера в источнике не указаны.",
+      { diagonal_in: 27, touch: "Нет", video_inputs: ["DisplayPort", "HDMI", "USB-C"], resolution: "2560x1440", refresh_hz: 75, usbc_pd_w: 90, lan: "Да" },
+      [{ kind: "manufacturer", title: "Philips — 276B1/01", url: "https://www.philips.ru/c-p/276B1_01/monitor-lcd-monitor-with-usb-c-docking" }]),
+    mon("iiyama-xub2797qsn", "iiyama", "ProLite XUB2797QSN-B2", "XUB2797QSN-B2",
+      "27\" QHD IPS 100 Гц, USB-C док (PD 65 Вт, LAN), HDMI, DP",
+      { diagonal_in: 27, touch: "Нет", video_inputs: ["HDMI", "DisplayPort", "USB-C"], resolution: "2560x1440", panel_type: "IPS", refresh_hz: 100, usbc_pd_w: 65, lan: "Да" },
+      [{ kind: "manufacturer", title: "iiyama — ProLite XUB2797QSN-B2 (даташит)", url: "https://iiyama.com/pdf/Product/1334/by_ru.pdf" }]),
+    mon("asus-va27acfsn", "ASUS", "VA27ACFSN", "VA27ACFSN",
+      "27\" QHD IPS 100 Гц, USB-C док, HDMI, DP, RJ-45, стереодинамики. Мощность USB-C в источнике не указана.",
+      { diagonal_in: 27, touch: "Нет", video_inputs: ["HDMI", "USB-C", "DisplayPort"], resolution: "2560x1440", panel_type: "IPS", refresh_hz: 100, lan: "Да", speakers: "Да" },
+      [{ kind: "manufacturer", title: "ASUS — VA27ACFSN", url: "https://www.asus.com/ru/displays-desktops/monitors/business/va27acfsn/" }])
   ];
   window.PARTFINDER_CATALOG = (window.PARTFINDER_CATALOG || []).concat(REAL);
 })();

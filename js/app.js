@@ -4,7 +4,7 @@
   const resultsSection=document.getElementById("results-section"), resultsList=document.getElementById("results-list");
   const resultsCaption=document.getElementById("results-caption"), resultCount=document.getElementById("result-count");
   const sourceSummary=document.getElementById("source-summary");
-  const labels={network:"Сетевое оборудование",storage:"SSD / HDD",memory:"Оперативная память"};
+  const labels={network:"Сетевое оборудование",storage:"SSD / HDD",memory:"Оперативная память",monitor:"Мониторы"};
   function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function findSource(q,cat){
     const n=q.trim().toLowerCase();
@@ -31,10 +31,10 @@
       resultsCaption.textContent="Запрос: "+q; resultCount.textContent="0 результатов";
       sourceSummary.textContent="Модель не найдена в каталоге. Внешний поиск и реальные источники ещё не подключены.";
       resultsList.innerHTML='<article class="candidate"><h3>Нет записи в каталоге</h3><p class="muted">Это не означает, что модель не существует.</p></article>';
-    } else if(!["network","storage","memory"].includes(source.category)){
+    } else if(!window.PARTFINDER_COMPARE.supported(source.category)){
       resultsCaption.textContent=source.model; resultCount.textContent="0 результатов";
       sourceSummary.textContent="Для этой категории алгоритм пока не подключён. Система не будет выдавать фиктивные аналоги.";
-      resultsList.innerHTML='<article class="candidate"><h3>Категория пока не поддерживается алгоритмом 0.3</h3></article>';
+      resultsList.innerHTML='<article class="candidate"><h3>Категория пока не поддерживается алгоритмом сравнения</h3></article>';
     } else {
       const candidates=(window.PARTFINDER_CATALOG||[]).filter(x=>x.id!==source.id&&x.category===source.category&&!!x.demo===!!source.demo&&(!source.subtype||x.subtype===source.subtype))
         .map(item=>({item,result:window.PARTFINDER_COMPARE.compare(source,item,mode)}))
