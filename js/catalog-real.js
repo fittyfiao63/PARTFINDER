@@ -26,6 +26,9 @@
   function cam(id, brand, model, pn, desc, specs, sources) {
     return { id, category: "camera", brand, model, partNumber: pn, description: desc, verified: V, sources, specs };
   }
+  function chg(id, brand, model, pn, desc, specs, sources) {
+    return { id, category: "charger", brand, model, partNumber: pn, description: desc, verified: V, sources, specs };
+  }
   const REAL = [
     // --- Коммутаторы SNR S2989G (производитель) ---
     sw("snr-48tx-poe", "SNR-S2989G-48TX-POE", "Управляемый L2 коммутатор, 48 × GbE PoE, 4 × SFP+ (1/10G); PoE 802.3af/at",
@@ -135,6 +138,28 @@
       { form_factor: "Цилиндрическая", placement: "Уличная", resolution_mp: 2, focal_mm: 2.8, poe: "Да", ip_rating: "IP67", ir_range_m: 30, mic: "Да", illumination: ["ИК"], codecs: ["H.264", "H.265"], dc12: "Да" },
       [{ kind: "retailer", title: "Dealayo — DH-IPC-HFW1230S1-A-S5", url: "https://dealayo.com/catalog/product/view/id/61194/s/dahua-dh-ipc-hfw1230s1-a-s5-2mp-entry-ir-fixed-focal-bullet-network-camera/category/719/" },
        { kind: "retailer", title: "Multitech — DH-IPC-HFW1230S1-A-S5", url: "https://multitech.com.bd/product/dahua-dh-ipc-hfw1230s1-a-s5-2mp-bullet-ip-camera" }])
+    ,
+    // --- Блоки питания (этап 5) ---
+    chg("apple-87w", "Apple", "87W USB-C Power Adapter (A1719)", "MNF82Z/A",
+      "Блок питания USB-C 87 Вт для MacBook Pro 15\"; выход до 20.2 В / 4.3 А.",
+      { output_connector: "USB-C", power_w: 87, usb_ports: 1, max_voltage_v: 20.2 },
+      [{ kind: "retailer", title: "WhiteByte — Apple MNF82Z/A", url: "https://whitebyte.ru/shop/product/apple-mnf82z-a-44000005604/" },
+       { kind: "retailer", title: "Redcorp — Apple 87W USB-C Power Adapter MNF82Z/A", url: "https://www.redcorp.com/en/product/notebook-tablet-pc-e-book-power-adapters-chargers/apple/apple-87w-usb-c-power-adapter-mnf82za/0320u720" }]),
+    chg("apple-96w", "Apple", "96W USB-C Power Adapter", "MW2L3AM/A",
+      "Блок питания USB-C 96 Вт (по списку Apple: 14\" MacBook Pro, 16\" 2019). Региональный суффикс парт-номера может отличаться. Напряжение и стандарт PD в источниках не найдены.",
+      { output_connector: "USB-C", power_w: 96, usb_ports: 1 },
+      [{ kind: "community", title: "ProTech Verdict — MacBook charger by model", url: "https://www.protechverdict.com/macbook-charger-by-model/" },
+       { kind: "community", title: "Power Adapter — Apple adapters compared", url: "https://poweradapter.net/apple/" }]),
+    chg("apple-70w", "Apple", "70W USB-C Power Adapter", "MKFP4AM/A",
+      "Блок питания USB-C 70 Вт (MacBook Air 2022 и новее, 14\" MacBook Pro). Региональный суффикс парт-номера может отличаться.",
+      { output_connector: "USB-C", power_w: 70, usb_ports: 1 },
+      [{ kind: "community", title: "ProTech Verdict — MacBook charger by model", url: "https://www.protechverdict.com/macbook-charger-by-model/" },
+       { kind: "community", title: "Power Adapter — Apple adapters compared", url: "https://poweradapter.net/apple/" }]),
+    chg("apple-140w", "Apple", "140W USB-C Power Adapter", "MKFQ4AM/A",
+      "Блок питания USB-C 140 Вт, USB PD 3.1 (28 В), для 16\" MacBook Pro. Региональный суффикс парт-номера может отличаться.",
+      { output_connector: "USB-C", power_w: 140, usb_ports: 1, max_voltage_v: 28, pd_standard: "USB PD 3.1" },
+      [{ kind: "community", title: "Power Adapter — Apple adapters compared", url: "https://poweradapter.net/apple/" },
+       { kind: "community", title: "Apple Charger Guide (спецификации)", url: "https://www.wjwsy.com/apple-charger-specifications-guide/" }])
   ];
   window.PARTFINDER_CATALOG = (window.PARTFINDER_CATALOG || []).concat(REAL);
 })();

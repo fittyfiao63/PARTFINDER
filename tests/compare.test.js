@@ -125,5 +125,16 @@ t("Камера идентичная -> полный", compare(CB, cl(CB)).verdi
 (function(){ const c = cl(CB); c.specs.ip_rating = "IP66"; t("Камера IP66 вместо IP67 -> условный", compare(CB, c).verdict, "conditional"); })();
 (function(){ const c = cl(CB); c.specs.mic = "Нет"; t("Камера без микрофона -> условный", compare(CB, c).verdict, "conditional"); })();
 
+// --- 0.9 (этап 5): блоки питания
+const A87 = M("87W USB-C Power Adapter (A1719)"), A96 = M("96W USB-C Power Adapter"), A70 = M("70W USB-C Power Adapter"), A140 = M("140W USB-C Power Adapter");
+t("БП 87 Вт -> 96 Вт: больше мощность -> улучшенный", compare(A87, A96).verdict, "improved");
+t("БП 87 Вт -> 140 Вт: больше мощность и напряжение -> улучшенный", compare(A87, A140).verdict, "improved");
+t("БП 87 Вт -> 70 Вт: меньше мощность -> условный", compare(A87, A70).verdict, "conditional");
+t("БП 87 Вт -> 70 Вт в строгом режиме -> не подходит", compare(A87, A70, "strict").verdict, "no");
+t("БП 140 Вт -> 87 Вт: меньше мощность и напряжение -> условный", compare(A140, A87).verdict, "conditional");
+t("БП идентичный -> полный", compare(A87, cl(A87)).verdict, "full");
+(function(){ const c = cl(A87); c.specs.output_connector = "MagSafe 3"; t("БП с другим разъёмом -> не подходит", compare(A87, c).verdict, "no"); })();
+(function(){ const c = cl(A96); const r = compare(A87, c); t("БП: пометка о неизвестных параметрах", r.verdictText.indexOf("не все параметры известны") >= 0 || r.summary.some(x => x.type === "unknown"), true); })();
+
 console.log("\n" + (total - fails) + " / " + total + " тестов пройдено");
 process.exit(fails ? 1 : 0);

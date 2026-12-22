@@ -1,4 +1,4 @@
-/* PARTFINDER 0.8: единый движок сравнения для всех категорий.
+/* PARTFINDER 0.9: единый движок сравнения для всех категорий.
    Принципы:
    1) Статус пригодности и процент совпадения — независимые оценки.
    2) «Не подходит» — только при отсутствии функции или физической/протокольной несовместимости.
@@ -71,6 +71,13 @@
       ["illumination", "Подсветка", "set", "important"],
       ["codecs", "Кодеки видео", "set", "important"],
       ["dc12", "Питание DC 12 В", ["Нет", "Да"], "important"]
+    ]},
+    charger: { label: "Блок питания (USB-C)", fields: [
+      ["output_connector", "Выходной разъём", "enum", "critical"],
+      ["power_w", "Мощность, Вт", "higher", "critical"],
+      ["usb_ports", "Количество USB-C портов", "higher", "important"],
+      ["max_voltage_v", "Макс. выходное напряжение, В", "higher", "important"],
+      ["pd_standard", "Стандарт USB PD", ["USB PD 2.0", "USB PD 3.0", "USB PD 3.1"], "important"]
     ]},
     memory: { label: "Оперативная память", fields: [
       ["generation", "Поколение DDR", "enum", "critical"],
