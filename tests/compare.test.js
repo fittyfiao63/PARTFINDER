@@ -112,5 +112,18 @@ t("Ноутбук идентичный -> полный", compare(T14, cl(T14)).v
 (function(){ const c = cl(T14); c.specs.weight_kg = 1.2; const r = compare(T14, c); t("Ноутбук: легче исходного -> улучшенный", r.verdict, "improved"); })();
 (function(){ const c = cl(T14); c.specs.weight_kg = 1.6; const r = compare(T14, c); t("Ноутбук: тяжелее -> условный, в тексте +", r.verdict === "conditional" && r.details.some(d => d.text.indexOf("(+0.24)") >= 0), true); })();
 
+// --- 0.8 (этап 4): IP-камеры
+const CB = M("DS-I250M(B)"), CC = M("DS-I250M(C)"), CD = M("DH-IPC-HFW1230S1-A-S5");
+t("Камера (B) -> (C): больше подсветки, ничего не хуже -> улучшенный", compare(CB, CC).verdict, "improved");
+t("Камера (B) -> Dahua A-S5: нет данных по microSD -> полный с пометкой", (function(){const r=compare(CB,CD);return r.verdict==="full"&&r.verdictText.includes("не все параметры известны");})(), true);
+t("Камера идентичная -> полный", compare(CB, cl(CB)).verdict, "full");
+(function(){ const c = cl(CB); c.specs.poe = "Нет"; t("Камера без PoE -> не подходит", compare(CB, c).verdict, "no"); })();
+(function(){ const c = cl(CB); c.specs.focal_mm = 4; t("Камера 4 мм вместо 2.8 -> не подходит", compare(CB, c).verdict, "no"); })();
+(function(){ const c = cl(CB); c.specs.placement = "Внутренняя"; t("Камера внутренняя вместо уличной -> не подходит", compare(CB, c).verdict, "no"); })();
+(function(){ const c = cl(CB); c.specs.resolution_mp = 4; t("Камера 4 Мп вместо 2 -> улучшенный", compare(CB, c).verdict, "improved"); })();
+(function(){ const c = cl(CB); c.specs.resolution_mp = 1; t("Камера 1 Мп вместо 2 -> условный", compare(CB, c).verdict, "conditional"); })();
+(function(){ const c = cl(CB); c.specs.ip_rating = "IP66"; t("Камера IP66 вместо IP67 -> условный", compare(CB, c).verdict, "conditional"); })();
+(function(){ const c = cl(CB); c.specs.mic = "Нет"; t("Камера без микрофона -> условный", compare(CB, c).verdict, "conditional"); })();
+
 console.log("\n" + (total - fails) + " / " + total + " тестов пройдено");
 process.exit(fails ? 1 : 0);

@@ -23,6 +23,9 @@
   function lap(id, brand, model, pn, desc, specs, sources) {
     return { id, category: "laptop", brand, model, partNumber: pn, description: desc, verified: V, sources, specs };
   }
+  function cam(id, brand, model, pn, desc, specs, sources) {
+    return { id, category: "camera", brand, model, partNumber: pn, description: desc, verified: V, sources, specs };
+  }
   const REAL = [
     // --- Коммутаторы SNR S2989G (производитель) ---
     sw("snr-48tx-poe", "SNR-S2989G-48TX-POE", "Управляемый L2 коммутатор, 48 × GbE PoE, 4 × SFP+ (1/10G); PoE 802.3af/at",
@@ -114,6 +117,24 @@
       "Core Ultra 5 225U, 16 ГБ DDR5-5600, 64 Вт·ч, камера FHD с шторкой. Экран, SSD, порты и сенсор для этой конфигурации в источнике не получены.",
       { diagonal_in: 14, cpu_tier: 5, cpu_vendor: "Intel", ram_gb: 16, ram_type: "DDR5", weight_kg: 1.34, battery_wh: 64, charger_w: 65, camera: "FHD 1080p" },
       [{ kind: "manufacturer", title: "Lenovo PSREF — ThinkPad E14 Gen 7, 21SX004UFW", url: "https://psref.lenovo.com/Detail/ThinkPad_E14_Gen_7_Intel?M=21SX004UFW" }])
+    ,
+    // --- IP-камеры (этап 4) ---
+    cam("hiwatch-i250mb", "HiWatch (Hikvision)", "DS-I250M(B)", "DS-I250M(B) (2.8 mm)",
+      "2 Мп уличная цилиндрическая IP-камера, 2.8 мм, ИК 30 м, микрофон, microSD до 256 ГБ. СНЯТА С ПРОДАЖИ (магазины помечают как устаревшую). Источники расходятся по IP-защите: большинство пишет IP67, один магазин IP66; принято IP67.",
+      { form_factor: "Цилиндрическая", placement: "Уличная", resolution_mp: 2, focal_mm: 2.8, poe: "Да", ip_rating: "IP67", ir_range_m: 30, mic: "Да", microsd: "Да", illumination: ["ИК"], codecs: ["H.264", "H.265"], dc12: "Да" },
+      [{ kind: "retailer", title: "NetworkTelecom — DS-I250M(B) 2.8 mm (спецификация)", url: "https://networktelecom.ru/cat/product5086/" },
+       { kind: "retailer", title: "Hikvision Azerbaijan — DS-I250M(B)", url: "https://hikvision.co.az/ru/catalog/camera/hiwatch-ds-i250mb-2-8mm/" },
+       { kind: "retailer", title: "Navigator — DS-I250M(B) (снят с продажи)", url: "https://www.navigatorgrp.ru/hardware/1685/2724/" }]),
+    cam("hiwatch-i250mc", "HiWatch (Hikvision)", "DS-I250M(C)", "DS-I250M(C) (2.8mm)",
+      "Преемник DS-I250M(B): 2 Мп, 2.8 мм, гибридная подсветка (ИК 30 м + белый свет 20 м), микрофон, microSD до 256 ГБ, IP67, PoE. Кодеки и питание 12 В в источниках не найдены.",
+      { form_factor: "Цилиндрическая", placement: "Уличная", resolution_mp: 2, focal_mm: 2.8, poe: "Да", ip_rating: "IP67", ir_range_m: 30, mic: "Да", microsd: "Да", illumination: ["ИК", "Белый свет"] },
+      [{ kind: "retailer", title: "DELC — DS-I250M(C) 2.8mm", url: "https://delc.ru/bezopasnost/videonablyudenie/kamery-videonablyudeniya/ip-kamery/hiwatch-ds-i250mc28mm-2mp-ulichnaya-cilindricheskaya-ip-kamera" },
+       { kind: "retailer", title: "Atlantis — DS-I250M(C) 2.8mm", url: "https://atlantisgr.ooo/catalog/cctv-cameras/ip-cameras/tproduct/943006034452-ulichnaya-ip-kamera-hiwatch-ds-i250mc-28" }]),
+    cam("dahua-hfw1230s1-a-s5", "Dahua", "DH-IPC-HFW1230S1-A-S5", "DH-IPC-HFW1230S1-A-S5",
+      "2 Мп IP-камера bullet, 2.8 мм, ИК 30 м, микрофон, PoE 802.3af / DC 12 В, IP67. Наличие слота microSD в источниках не найдено.",
+      { form_factor: "Цилиндрическая", placement: "Уличная", resolution_mp: 2, focal_mm: 2.8, poe: "Да", ip_rating: "IP67", ir_range_m: 30, mic: "Да", illumination: ["ИК"], codecs: ["H.264", "H.265"], dc12: "Да" },
+      [{ kind: "retailer", title: "Dealayo — DH-IPC-HFW1230S1-A-S5", url: "https://dealayo.com/catalog/product/view/id/61194/s/dahua-dh-ipc-hfw1230s1-a-s5-2mp-entry-ir-fixed-focal-bullet-network-camera/category/719/" },
+       { kind: "retailer", title: "Multitech — DH-IPC-HFW1230S1-A-S5", url: "https://multitech.com.bd/product/dahua-dh-ipc-hfw1230s1-a-s5-2mp-bullet-ip-camera" }])
   ];
   window.PARTFINDER_CATALOG = (window.PARTFINDER_CATALOG || []).concat(REAL);
 })();

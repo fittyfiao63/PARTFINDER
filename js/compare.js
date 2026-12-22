@@ -1,4 +1,4 @@
-/* PARTFINDER 0.7: единый движок сравнения для всех категорий.
+/* PARTFINDER 0.8: единый движок сравнения для всех категорий.
    Принципы:
    1) Статус пригодности и процент совпадения — независимые оценки.
    2) «Не подходит» — только при отсутствии функции или физической/протокольной несовместимости.
@@ -57,6 +57,20 @@
       ["camera", "Веб-камера", ["Нет", "HD 720p", "FHD 1080p"], "important"],
       ["fingerprint", "Сканер отпечатка", ["Нет", "Да"], "important"],
       ["os", "Операционная система", "enum", "important"]
+    ]},
+    camera: { label: "IP-камера", fields: [
+      ["form_factor", "Тип корпуса", "enum", "critical"],
+      ["placement", "Исполнение (уличная/внутренняя)", "enum", "critical"],
+      ["resolution_mp", "Разрешение, Мп", "higher", "critical"],
+      ["focal_mm", "Фокусное расстояние, мм", "enum", "critical"],
+      ["poe", "Питание по PoE", ["Нет", "Да"], "critical"],
+      ["ip_rating", "Степень защиты IP", ["IP54", "IP65", "IP66", "IP67", "IP68"], "important"],
+      ["ir_range_m", "Дальность ИК-подсветки, м", "higher", "important"],
+      ["mic", "Встроенный микрофон", ["Нет", "Да"], "important"],
+      ["microsd", "Слот microSD", ["Нет", "Да"], "important"],
+      ["illumination", "Подсветка", "set", "important"],
+      ["codecs", "Кодеки видео", "set", "important"],
+      ["dc12", "Питание DC 12 В", ["Нет", "Да"], "important"]
     ]},
     memory: { label: "Оперативная память", fields: [
       ["generation", "Поколение DDR", "enum", "critical"],
