@@ -11,17 +11,19 @@
     return (window.PARTFINDER_CATALOG||[]).find(x=>(cat==="auto"||x.category===cat)&&
       [x.partNumber,x.model].some(v=>String(v||"").toLowerCase()===n));
   }
+  const TRUST={verified:["Данные производителя","ok"],unverified:["Данные продавцов — требует проверки","warn"],conflict:["Источники расходятся — вердикт ориентировочный","bad"]};
   const KIND={manufacturer:["Данные производителя","ok"],retailer:["Данные продавца — не подтверждено производителем","warn"],community:["Данные сообщества — не подтверждено","warn"]};
   function render(item,result){
     const fl=window.PARTFINDER_COMPARE.fieldLabels(item);
     const specs=Object.entries(item.specs||{}).filter(([k,v])=>v!==null&&v!==undefined&&v!=="").slice(0,12).map(([k,v])=>`<div class="spec"><span>${esc(fl[k]||k.replaceAll("_"," "))}</span><strong>${esc(Array.isArray(v)?v.join(", "):v)}</strong></div>`).join("");
-    const why=(result.summary||[]).map(d=>`<li class="${d.type}">${esc(d.text)}</li>`).join("");
+    const why=(result.summary||[]).map(d=>`<li class="${d.type}${d.main?" main":""}">${esc(d.text)}</li>`).join("");
     const cov=result.coverage&&result.coverage.total?` · проверено ${result.coverage.known} из ${result.coverage.total}`:"";
     const cls=t=>({good:"good",bad:"bad",warn:"warn"}[t]||"");
-    const details=(result.details||[]).map(d=>`<li class="${cls(d.type)}">${esc(d.text)}</li>`).join("");
+    const details=(result.details||[]).map(d=>`<li class="${cls(d.type)}${d.main?" main":""}${d.conflict?" conflict":""}">${esc(d.text)}${d.conflict?" (источники расходятся)":""}</li>`).join("");
+    const confl=(result.conflicts||[]).length?`<div class="conflicts"><strong>Расхождение источников</strong><ul>${result.conflicts.map(c=>`<li>${esc(c.label)} (${esc(c.model)}): ${esc(c.note)}</li>`).join("")}</ul></div>`:"";
     const srcs=(item.sources||[]).map(x=>{const k=KIND[x.kind]||["Источник","warn"];return `<li><span class="badge ${k[1]}">${esc(k[0])}</span> <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a></li>`;}).join("");
     const srcBlock=srcs?`<div class="sources"><strong>Источники${item.verified?" · проверено "+esc(item.verified):""}</strong><ul>${srcs}</ul></div>`:"";
-    return `<article class="candidate"><div class="candidate-top"><div><h3>${esc(item.brand)} · ${esc(item.model)}</h3><div class="part-number">Парт-номер: ${esc(item.partNumber)}</div><div class="verdict ${esc(result.verdict)}">${esc(result.verdictText)}</div></div><div class="score">${result.score}%<small>совпадение параметров${cov}. Не равно пригодности</small></div></div><p class="muted">${esc(item.description||"")}</p><div class="spec-grid">${specs}</div>${why?`<div class="why"><strong>Почему такой статус</strong><ul>${why}</ul></div>`:""}<ul class="diff-list">${details}</ul>${srcBlock}</article>`;
+    return `<article class="candidate"><div class="candidate-top"><div><h3>${esc(item.brand)} · ${esc(item.model)}</h3><div class="part-number">Парт-номер: ${esc(item.partNumber)}</div><div class="verdict ${esc(result.verdict)}">${esc(result.verdictText)}</div>${result.trust?`<div class="trust"><span class="badge ${TRUST[result.trust][1]}">${TRUST[result.trust][0]}</span></div>`:""}</div><div class="score">${result.score}%<small>совпадение параметров${cov}. Не равно пригодности</small></div></div><p class="muted">${esc(item.description||"")}</p><div class="spec-grid">${specs}</div>${confl}${why?`<div class="why"><strong>Почему такой статус</strong><ul>${why}</ul></div>`:""}<ul class="diff-list">${details}</ul>${srcBlock}</article>`;
   }
   form.addEventListener("submit",e=>{
     e.preventDefault(); const q=input.value.trim(), cat=categorySelect.value, mode=modeSelect.value;

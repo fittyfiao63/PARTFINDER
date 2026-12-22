@@ -136,5 +136,16 @@ t("БП идентичный -> полный", compare(A87, cl(A87)).verdict, "f
 (function(){ const c = cl(A87); c.specs.output_connector = "MagSafe 3"; t("БП с другим разъёмом -> не подходит", compare(A87, c).verdict, "no"); })();
 (function(){ const c = cl(A96); const r = compare(A87, c); t("БП: пометка о неизвестных параметрах", r.verdictText.indexOf("не все параметры известны") >= 0 || r.summary.some(x => x.type === "unknown"), true); })();
 
+// --- 0.10: доверие и основное расхождение
+t("Доверие: обе записи от производителя -> verified", compare(M("SNR-S2989G-48TX-POE"), M("SNR-S2989G-24TX-POE")).trust, "verified");
+t("Доверие: данные продавцов -> unverified", compare(M("M321R8GA0EB2-CCP"), M("M321R8GA0PB2-CCP")).trust, "unverified");
+t("Доверие: демо-записи без источников -> null", compare(src, byModel("EX-24G-4S-POE")).trust === null, true);
+(function(){ const r = compare(M("M321R8GA0EB2-CCP"), M("MTC40F2046S1RC72BH1")); t("Расхождение: Micron 7200/4800 -> trust=conflict и пометка", r.trust === "conflict" && r.conflicts.length === 1 && r.conflicts[0].key === "speed_mts" && r.verdictText.indexOf("источники расходятся") >= 0, true); })();
+(function(){ const r = compare(T14, HP14); t("Расхождение: HP Wi-Fi попадает в результат", r.conflicts.some(c => c.key === "wifi"), true); })();
+(function(){ const r = compare(CB, CC); t("Расхождение: IP67/IP66 у DS-I250M(B) попадает в результат", r.conflicts.some(c => c.key === "ip_rating"), true); })();
+(function(){ const r = compare(M("SNR-S2989G-48TX-POE"), M("SNR-S2989G-48TX")); const m = r.details.filter(d => d.main); t("Основное расхождение: нет PoE -> одна подсвеченная строка poe_type", m.length === 1 && m[0].key === "poe_type", true); t("Основное расхождение есть и в блоке «Почему»", r.summary.filter(x => x.main).length >= 1, true); })();
+(function(){ const r = compare(src, byModel("EX-24G-4S-POE")); const m = r.details.filter(d => d.main); t("Основное расхождение: условный аналог -> poe_budget_w", m.length === 1 && m[0].key === "poe_budget_w", true); })();
+(function(){ const r = compare(M("SNR-S2989G-24TX-POE"), M("SNR-S2989G-48TX-POE")); t("Улучшенный/полный аналог -> нет подсвеченного расхождения", r.details.every(d => !d.main), true); })();
+
 console.log("\n" + (total - fails) + " / " + total + " тестов пройдено");
 process.exit(fails ? 1 : 0);

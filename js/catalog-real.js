@@ -161,5 +161,9 @@
       [{ kind: "community", title: "Power Adapter — Apple adapters compared", url: "https://poweradapter.net/apple/" },
        { kind: "community", title: "Apple Charger Guide (спецификации)", url: "https://www.wjwsy.com/apple-charger-specifications-guide/" }])
   ];
+  const byId = id => REAL.find(r => r.id === id);
+  byId("mic-2046").conflicts = [{ key: "speed_mts", note: "Express Computer Systems: 7200 MT/s; DigiKey: 4800 MT/s" }];
+  byId("hp-probook-4-g1i-14").conflicts = [{ key: "wifi", note: "один продавец указывает Wi-Fi 7, остальные — Wi-Fi 6E" }];
+  byId("hiwatch-i250mb").conflicts = [{ key: "ip_rating", note: "большинство источников: IP67, один магазин: IP66" }];
   window.PARTFINDER_CATALOG = (window.PARTFINDER_CATALOG || []).concat(REAL);
 })();

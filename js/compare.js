@@ -1,4 +1,4 @@
-/* PARTFINDER 0.9: единый движок сравнения для всех категорий.
+/* PARTFINDER 0.10: единый движок сравнения для всех категорий.
    Принципы:
    1) Статус пригодности и процент совпадения — независимые оценки.
    2) «Не подходит» — только при отсутствии функции или физической/протокольной несовместимости.
@@ -133,6 +133,17 @@
     return { state: same ? "same" : "mismatch", ratio: same ? 1 : 0 };
   }
 
+  function recordTrust(rec) {
+    const src = rec.sources || [];
+    if (!src.length) return null;
+    return src.some(x => x.kind === "manufacturer") ? "verified" : "unverified";
+  }
+  function recordsTrust(a, b) {
+    const t = [recordTrust(a), recordTrust(b)].filter(Boolean);
+    if (!t.length) return null;
+    return t.includes("unverified") ? "unverified" : "verified";
+  }
+
   function fail(text) {
     return { score: 0, coverage: { known: 0, total: 0 }, verdict: "no", verdictText: "Не подходит: " + text,
       summary: [{ type: "bad", text: text }], details: [{ type: "bad", text: text }] };
@@ -152,21 +163,24 @@
       summary: [], details: [{ type: "unknown", text: "Результаты для этой категории пока не рассчитываются." }] };
 
     const details = [], blocks = [], warns = [], unknownCritical = [], unknownImportant = [], betters = [];
-    let earned = 0, possible = 0, known = 0;
+    const blockKeys = [], warnKeys = [], unkKeys = [];
+    let earned = 0, possible = 0, known = 0, curKey = null;
+    const push = o => details.push(Object.assign({ key: curKey }, o));
 
     def.fields.forEach(([key, label, direction, importance]) => {
+      curKey = key;
       const a = source.specs && source.specs[key], b = candidate.specs && candidate.specs[key];
       if (empty(a) || empty(b)) {
-        details.push({ type: "unknown", text: label + ": нет данных — не засчитано как совпадение." });
-        if (importance === "critical") unknownCritical.push(label + " — нет данных"); else unknownImportant.push(label);
+        push({ type: "unknown", text: label + ": нет данных — не засчитано как совпадение." });
+        if (importance === "critical") { unknownCritical.push(label + " — нет данных"); unkKeys.push(key); } else unknownImportant.push(label);
         return;
       }
       const r = compareField(a, b, direction);
       const w = WEIGHT[importance] || 1;
       possible += w; known += 1; earned += w * r.ratio;
       const critical = importance === "critical";
-      if (r.state === "same") { details.push({ type: "good", text: label + ": совпадает (" + fmt(b) + ")." }); return; }
-      if (r.state === "better") { details.push({ type: "good", text: label + ": лучше исходного — " + fmt(b) + " вместо " + fmt(a) + "." }); betters.push(label); return; }
+      if (r.state === "same") { push({ type: "good", text: label + ": совпадает (" + fmt(b) + ")." }); return; }
+      if (r.state === "better") { push({ type: "good", text: label + ": лучше исходного — " + fmt(b) + " вместо " + fmt(a) + "." }); betters.push(label); return; }
       let text, reason;
       if (r.state === "absent") { text = label + ": отсутствует у кандидата (у исходной — " + fmt(a) + ")."; reason = label + " — отсутствует"; }
       else if (r.state === "worse") {
@@ -177,8 +191,8 @@
         reason = label + " — не совпадает";
       }
       const isBlock = critical && (r.state === "absent" || r.state === "mismatch" || (r.state === "worse" && mode === "strict"));
-      details.push({ type: isBlock ? "bad" : "warn", text });
-      (isBlock ? blocks : warns).push(reason);
+      push({ type: isBlock ? "bad" : "warn", text });
+      (isBlock ? blocks : warns).push(reason); (isBlock ? blockKeys : warnKeys).push(key);
     });
 
     const score = possible ? Math.round(earned / possible * 100) : 0;
@@ -195,13 +209,23 @@
     } else {
       verdict = "full"; verdictText = "Полный аналог по проверенным параметрам";
     }
-    blocks.forEach(t => summary.push({ type: "bad", text: t }));
-    warns.forEach(t => summary.push({ type: "warn", text: t }));
-    unknownCritical.forEach(t => summary.push({ type: "unknown", text: t }));
+    const mainKey = verdict === "no" ? blockKeys[0] : verdict === "conditional" ? (blockKeys[0] || warnKeys[0] || unkKeys[0] || null) : null;
+    blocks.forEach((t, i) => summary.push({ type: "bad", text: t, main: blockKeys[i] === mainKey }));
+    warns.forEach((t, i) => summary.push({ type: "warn", text: t, main: warnKeys[i] === mainKey && !blockKeys.length }));
+    unknownCritical.forEach((t, i) => summary.push({ type: "unknown", text: t, main: unkKeys[i] === mainKey && !blockKeys.length && !warnKeys.length }));
+    if (mainKey) { const d = details.find(x => x.key === mainKey); if (d) d.main = true; }
     if (betters.length) summary.push({ type: "good", text: "Лучше исходного: " + betters.join("; ") });
     if (unknownImportant.length) summary.push({ type: "unknown", text: "Нет данных: " + unknownImportant.join("; ") });
     if (unknownImportant.length && (verdict === "full" || verdict === "improved")) verdictText += " · не все параметры известны";
-    return { score, coverage: { known, total: def.fields.length }, verdict, verdictText, summary, details };
+    // доверие к данным и расхождения источников
+    const conflicts = [];
+    [source, candidate].forEach(rec => (rec.conflicts || []).forEach(c => {
+      const f = def.fields.find(x => x[0] === c.key);
+      if (f) { conflicts.push({ key: c.key, label: f[1], note: c.note, model: rec.model }); details.filter(d => d.key === c.key).forEach(d => { d.conflict = true; }); }
+    }));
+    const trust = conflicts.length ? "conflict" : recordsTrust(source, candidate);
+    if (conflicts.length) verdictText += " · источники расходятся";
+    return { score, coverage: { known, total: def.fields.length }, verdict, verdictText, summary, details, trust, conflicts };
   }
 
   function fieldLabels(item) {
