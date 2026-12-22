@@ -1,4 +1,4 @@
-/* PARTFINDER 0.6: единый движок сравнения для всех категорий.
+/* PARTFINDER 0.7: единый движок сравнения для всех категорий.
    Принципы:
    1) Статус пригодности и процент совпадения — независимые оценки.
    2) «Не подходит» — только при отсутствии функции или физической/протокольной несовместимости.
@@ -39,6 +39,25 @@
       ["speakers", "Встроенные колонки", ["Нет", "Да"], "important"],
       ["ergonomics", "Регулировки подставки", "set", "important"]
     ]},
+    laptop: { label: "Ноутбук", fields: [
+      ["diagonal_in", "Диагональ экрана, дюймы", "enum", "critical"],
+      ["touch", "Сенсорный экран", ["Нет", "Да"], "critical"],
+      ["cpu_tier", "Класс процессора (3/5/7/9)", "higher", "critical"],
+      ["cpu_vendor", "Производитель процессора", "enum", "important"],
+      ["ram_gb", "Оперативная память, ГБ", "higher", "important"],
+      ["ram_type", "Тип памяти", "enum", "important"],
+      ["ssd_gb", "SSD, ГБ", "higher", "important"],
+      ["resolution", "Разрешение экрана", ["1366x768", "1920x1080", "1920x1200", "2560x1440", "2560x1600", "2880x1800", "3840x2160"], "important"],
+      ["panel_type", "Тип матрицы", "enum", "important"],
+      ["weight_kg", "Вес, кг", "lower", "important"],
+      ["battery_wh", "Аккумулятор, Вт·ч", "higher", "important"],
+      ["charger_w", "Блок питания, Вт", "higher", "important"],
+      ["ports", "Порты", "set", "important"],
+      ["wifi", "Wi-Fi", ["Wi-Fi 5", "Wi-Fi 6", "Wi-Fi 6E", "Wi-Fi 7"], "important"],
+      ["camera", "Веб-камера", ["Нет", "HD 720p", "FHD 1080p"], "important"],
+      ["fingerprint", "Сканер отпечатка", ["Нет", "Да"], "important"],
+      ["os", "Операционная система", "enum", "important"]
+    ]},
     memory: { label: "Оперативная память", fields: [
       ["generation", "Поколение DDR", "enum", "critical"],
       ["capacity_gb", "Ёмкость, ГБ", "higher", "important"],
@@ -68,6 +87,11 @@
       if (b > a) return { state: "better", ratio: 1 };
       if (b === 0 && a > 0) return { state: "absent", ratio: 0 };
       return { state: "worse", ratio: a === 0 ? 1 : b / a, delta: round2(a - b) };
+    }
+    if (direction === "lower" && typeof a === "number" && typeof b === "number") {   // меньше = лучше (напр. вес)
+      if (a === b) return { state: "same", ratio: 1 };
+      if (b < a) return { state: "better", ratio: 1 };
+      return { state: "worse", ratio: b === 0 ? 1 : a / b, delta: round2(b - a), up: true };
     }
     if (Array.isArray(direction)) {            // порядковая шкала, напр. ["Нет","PoE","PoE+","PoE++"]
       const order = direction.map(norm), ia = order.indexOf(norm(a)), ib = order.indexOf(norm(b));
@@ -125,8 +149,8 @@
       let text, reason;
       if (r.state === "absent") { text = label + ": отсутствует у кандидата (у исходной — " + fmt(a) + ")."; reason = label + " — отсутствует"; }
       else if (r.state === "worse") {
-        text = label + ": хуже исходного — " + fmt(b) + " вместо " + fmt(a) + (r.delta ? " (−" + r.delta + ")" : "") + ".";
-        reason = label + " — ниже исходного";
+        text = label + ": хуже исходного — " + fmt(b) + " вместо " + fmt(a) + (r.delta ? " (" + (r.up ? "+" : "−") + Math.abs(r.delta) + ")" : "") + ".";
+        reason = label + (r.up ? " — выше исходного (хуже)" : " — ниже исходного");
       } else {
         text = label + ": не совпадает — исходная " + fmt(a) + ", кандидат " + fmt(b) + (r.missing ? " (нет: " + r.missing.join(", ") + ")" : "") + ".";
         reason = label + " — не совпадает";

@@ -4,7 +4,7 @@
   const resultsSection=document.getElementById("results-section"), resultsList=document.getElementById("results-list");
   const resultsCaption=document.getElementById("results-caption"), resultCount=document.getElementById("result-count");
   const sourceSummary=document.getElementById("source-summary");
-  const labels={network:"Сетевое оборудование",storage:"SSD / HDD",memory:"Оперативная память",monitor:"Мониторы"};
+  const labels={network:"Сетевое оборудование",storage:"SSD / HDD",memory:"Оперативная память",monitor:"Мониторы",laptop:"Ноутбуки"};
   function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function findSource(q,cat){
     const n=q.trim().toLowerCase();

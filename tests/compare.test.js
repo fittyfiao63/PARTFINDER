@@ -95,5 +95,22 @@ const touchMon = JSON.parse(JSON.stringify(M("VA27ACFSN"))); touchMon.specs.touc
 t("Монитор: у кандидата есть сенсор, у исходного нет -> не хуже (улучшение)", compare(M("VA27ACFSN"), touchMon).verdict === "improved", true);
 t("Монитор 24 дюйма вместо 27 -> не подходит", (function(){const c=JSON.parse(JSON.stringify(MSI));c.specs.diagonal_in=24;return compare(MSI,c).verdict;})(), "no");
 
+// --- 0.7 (этап 3b): ноутбуки
+const T14 = M("ThinkBook 14 G8 IAL"), T16 = M("ThinkBook 16 G8 IAL"), HP14 = M("ProBook 4 G1i 14"), E14 = M("ThinkPad E14 Gen 7 (Intel)");
+const cl = o => JSON.parse(JSON.stringify(o));
+t("Ноутбук 14\" -> 16\": диагональ критична -> не подходит", compare(T14, T16).verdict, "no");
+t("Ноутбук 16\" -> 14\": не подходит", compare(T16, T14).verdict, "no");
+t("Ноутбук ThinkBook 14 -> HP ProBook 14: нет TB4/SD, тяжелее -> условный", compare(T14, HP14).verdict, "conditional");
+t("Ноутбук ThinkBook 14 -> ThinkPad E14: нет данных по сенсору -> условный", compare(T14, E14).verdict, "conditional");
+t("Ноутбук идентичный -> полный", compare(T14, cl(T14)).verdict, "full");
+(function(){ const c = cl(T14); c.specs.cpu_tier = 7; t("Ноутбук: процессор класса выше -> улучшенный", compare(T14, c).verdict, "improved"); })();
+(function(){ const c = cl(T14); c.specs.cpu_tier = 3; t("Ноутбук: процессор класса ниже -> условный", compare(T14, c).verdict, "conditional"); t("Ноутбук: процессор ниже в строгом режиме -> не подходит", compare(T14, c, "strict").verdict, "no"); })();
+(function(){ const c = cl(T14); c.specs.cpu_vendor = "AMD"; t("Ноутбук: другой вендор процессора -> условный", compare(T14, c).verdict, "conditional"); })();
+(function(){ const c = cl(T14); c.specs.os = "Windows 11 Pro"; const r = compare(T14, c); t("Ноутбук: другая ОС -> условный, не критично", r.verdict, "conditional"); })();
+(function(){ const c = cl(T14); c.specs.touch = "Да"; t("Ноутбук: у кандидата сенсор, у исходного нет -> улучшенный", compare(T14, c).verdict, "improved"); })();
+(function(){ const s0 = cl(T14); s0.specs.touch = "Да"; t("Ноутбук: у исходного сенсор, у кандидата нет -> не подходит", compare(s0, T14).verdict, "no"); })();
+(function(){ const c = cl(T14); c.specs.weight_kg = 1.2; const r = compare(T14, c); t("Ноутбук: легче исходного -> улучшенный", r.verdict, "improved"); })();
+(function(){ const c = cl(T14); c.specs.weight_kg = 1.6; const r = compare(T14, c); t("Ноутбук: тяжелее -> условный, в тексте +", r.verdict === "conditional" && r.details.some(d => d.text.indexOf("(+0.24)") >= 0), true); })();
+
 console.log("\n" + (total - fails) + " / " + total + " тестов пройдено");
 process.exit(fails ? 1 : 0);

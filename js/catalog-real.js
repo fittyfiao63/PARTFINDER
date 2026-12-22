@@ -20,6 +20,9 @@
   function mon(id, brand, model, pn, desc, specs, sources) {
     return { id, category: "monitor", brand, model, partNumber: pn, description: desc, verified: V, sources, specs };
   }
+  function lap(id, brand, model, pn, desc, specs, sources) {
+    return { id, category: "laptop", brand, model, partNumber: pn, description: desc, verified: V, sources, specs };
+  }
   const REAL = [
     // --- Коммутаторы SNR S2989G (производитель) ---
     sw("snr-48tx-poe", "SNR-S2989G-48TX-POE", "Управляемый L2 коммутатор, 48 × GbE PoE, 4 × SFP+ (1/10G); PoE 802.3af/at",
@@ -87,6 +90,30 @@
       "27\" QHD IPS 100 Гц, USB-C док, HDMI, DP, RJ-45, стереодинамики. Мощность USB-C в источнике не указана.",
       { diagonal_in: 27, touch: "Нет", video_inputs: ["HDMI", "USB-C", "DisplayPort"], resolution: "2560x1440", panel_type: "IPS", refresh_hz: 100, lan: "Да", speakers: "Да" },
       [{ kind: "manufacturer", title: "ASUS — VA27ACFSN", url: "https://www.asus.com/ru/displays-desktops/monitors/business/va27acfsn/" }])
+    ,
+    // --- Ноутбуки (этап 3b) ---
+    lap("lenovo-tb14-g8", "Lenovo", "ThinkBook 14 G8 IAL", "21SJ002AGQ",
+      "14\" WUXGA IPS, Core Ultra 5 225U, 16 ГБ DDR5-5600, SSD 512 ГБ, 45 Вт·ч, без ОС",
+      { diagonal_in: 14, touch: "Нет", cpu_tier: 5, cpu_vendor: "Intel", ram_gb: 16, ram_type: "DDR5", ssd_gb: 512, resolution: "1920x1200", panel_type: "IPS", weight_kg: 1.36, battery_wh: 45, charger_w: 65, ports: ["USB-A", "USB-C", "Thunderbolt 4", "HDMI", "RJ-45", "3.5mm", "SD"], wifi: "Wi-Fi 6E", camera: "FHD 1080p", fingerprint: "Да", os: "Без ОС" },
+      [{ kind: "manufacturer", title: "Lenovo PSREF — 21SJ002AGQ", url: "https://psref.lenovo.com/Detail/2691?M=21SJ002AGQ" },
+       { kind: "retailer", title: "NIX — 21SJ002AGQ", url: "https://www.nix.ru/autocatalog/notebook_lenovo/21SJ002AGQ-Noutbuk-Lenovo-Thinkbook-14-G8-IAL-Core-Ultra-5-225U-16Gb-SSD512Gb-Intel-Graphics-14-IPS-WUXGA-1920x1200_917625.html" },
+       { kind: "retailer", title: "Регард — 21SJ002AGQ (порты)", url: "https://www.regard.ru/product/748892/noutbuk-lenovo-thinkbook-14-g8-ial-21sj002agq" }]),
+    lap("lenovo-tb16-g8", "Lenovo", "ThinkBook 16 G8 IAL", "21SK0027GQ",
+      "16\" WUXGA IPS, Core Ultra 5 225U, 16 ГБ DDR5-5600, SSD 512 ГБ, 45 Вт·ч, без ОС. Вес 1,7 кг указан для серии (от).",
+      { diagonal_in: 16, touch: "Нет", cpu_tier: 5, cpu_vendor: "Intel", ram_gb: 16, ram_type: "DDR5", ssd_gb: 512, resolution: "1920x1200", panel_type: "IPS", weight_kg: 1.7, battery_wh: 45, charger_w: 65, ports: ["USB-A", "USB-C", "Thunderbolt 4", "HDMI", "RJ-45", "3.5mm", "SD"], wifi: "Wi-Fi 6E", camera: "FHD 1080p", os: "Без ОС" },
+      [{ kind: "manufacturer", title: "Lenovo PSREF — ThinkBook 16 G8 IAL (серия)", url: "https://psref.lenovo.com/Product/ThinkBook/ThinkBook_16_G8_IAL" },
+       { kind: "retailer", title: "Netshopping — 21SK0027GQ", url: "https://netshopping.ru/product/noutbuk-lenovo-thinkbook-16-g8-ial-16-wuxga-1920x1200ips-300n-ultra-5-225u-1x16gb-ddr5-5600-51/" },
+       { kind: "retailer", title: "i-ven — 21SK0027GQ", url: "https://i-ven.by/p/Noutbuk-Lenovo-ThinkBook-16-G8-IAL-21SK0027GQ--16-IPS--Core-Ultra-5-225U--16Gb--512SSD--Grey_206193" }]),
+    lap("hp-probook-4-g1i-14", "HP", "ProBook 4 G1i 14", "ProBook 4 G1i 14 Ultra 5 225U",
+      "14\" WUXGA IPS 300 нит, Core Ultra 5 225U, 16 ГБ DDR5-5600, SSD 512 ГБ, 56 Вт·ч, адаптер 45 Вт. ОС зависит от комплектации (Windows 11 Pro или FreeDOS), в записи не указана. По Wi-Fi один продавец пишет Wi-Fi 7, остальные — Wi-Fi 6E; принято 6E.",
+      { diagonal_in: 14, touch: "Нет", cpu_tier: 5, cpu_vendor: "Intel", ram_gb: 16, ram_type: "DDR5", ssd_gb: 512, resolution: "1920x1200", panel_type: "IPS", weight_kg: 1.39, battery_wh: 56, charger_w: 45, ports: ["USB-A", "USB-C", "HDMI", "RJ-45", "3.5mm"], wifi: "Wi-Fi 6E" },
+      [{ kind: "retailer", title: "Techno-Rezef — HP ProBook 4 G1i 14", url: "https://techno-rezef.com/en/products/probook-4-g1i-14-ultra-5-225u-14-16gb-512gb-dos-4y" },
+       { kind: "retailer", title: "TechOutlet — HP ProBook 4 G1i 14", url: "https://www.techoutlet.eu/en/hp-probook-4-g1i-14-u5-225u-16gb-512gb-w11p-ad2q4et-abh.html" },
+       { kind: "retailer", title: "Kelaptop — HP ProBook 4 G1i 14", url: "https://kelaptop.com/en/hp-probook-4-p4g1i14-u5-225u-14-16gb-512-nl-ad2q4et-abh" }]),
+    lap("lenovo-e14-g7", "Lenovo", "ThinkPad E14 Gen 7 (Intel)", "21SX004UFW",
+      "Core Ultra 5 225U, 16 ГБ DDR5-5600, 64 Вт·ч, камера FHD с шторкой. Экран, SSD, порты и сенсор для этой конфигурации в источнике не получены.",
+      { diagonal_in: 14, cpu_tier: 5, cpu_vendor: "Intel", ram_gb: 16, ram_type: "DDR5", weight_kg: 1.34, battery_wh: 64, charger_w: 65, camera: "FHD 1080p" },
+      [{ kind: "manufacturer", title: "Lenovo PSREF — ThinkPad E14 Gen 7, 21SX004UFW", url: "https://psref.lenovo.com/Detail/ThinkPad_E14_Gen_7_Intel?M=21SX004UFW" }])
   ];
   window.PARTFINDER_CATALOG = (window.PARTFINDER_CATALOG || []).concat(REAL);
 })();
