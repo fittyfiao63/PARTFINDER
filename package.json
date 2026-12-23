@@ -1,0 +1,12 @@
+{
+  "name": "partfinder",
+  "version": "0.12.0",
+  "private": true,
+  "description": "PARTFINDER: подбор технических аналогов оборудования",
+  "license": "UNLICENSED",
+  "main": "core/index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node tests/compare.test.js && node tests/search.test.js && node tests/core.test.js"
+  }
+}
