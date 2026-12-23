@@ -1,4 +1,4 @@
-/* PARTFINDER 0.10: единый движок сравнения для всех категорий.
+/* PARTFINDER 0.11: единый движок сравнения для всех категорий.
    Принципы:
    1) Статус пригодности и процент совпадения — независимые оценки.
    2) «Не подходит» — только при отсутствии функции или физической/протокольной несовместимости.
@@ -56,6 +56,7 @@
       ["wifi", "Wi-Fi", ["Wi-Fi 5", "Wi-Fi 6", "Wi-Fi 6E", "Wi-Fi 7"], "important"],
       ["camera", "Веб-камера", ["Нет", "HD 720p", "FHD 1080p"], "important"],
       ["fingerprint", "Сканер отпечатка", ["Нет", "Да"], "important"],
+      ["keyboard", "Раскладка клавиатуры", "enum", "important"],
       ["os", "Операционная система", "enum", "important"]
     ]},
     camera: { label: "IP-камера", fields: [
@@ -134,6 +135,7 @@
   }
 
   function recordTrust(rec) {
+    if (rec.draft) return "unverified";
     const src = rec.sources || [];
     if (!src.length) return null;
     return src.some(x => x.kind === "manufacturer") ? "verified" : "unverified";

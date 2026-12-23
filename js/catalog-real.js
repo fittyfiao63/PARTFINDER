@@ -100,7 +100,7 @@
     // --- Ноутбуки (этап 3b) ---
     lap("lenovo-tb14-g8", "Lenovo", "ThinkBook 14 G8 IAL", "21SJ002AGQ",
       "14\" WUXGA IPS, Core Ultra 5 225U, 16 ГБ DDR5-5600, SSD 512 ГБ, 45 Вт·ч, без ОС",
-      { diagonal_in: 14, touch: "Нет", cpu_tier: 5, cpu_vendor: "Intel", ram_gb: 16, ram_type: "DDR5", ssd_gb: 512, resolution: "1920x1200", panel_type: "IPS", weight_kg: 1.36, battery_wh: 45, charger_w: 65, ports: ["USB-A", "USB-C", "Thunderbolt 4", "HDMI", "RJ-45", "3.5mm", "SD"], wifi: "Wi-Fi 6E", camera: "FHD 1080p", fingerprint: "Да", os: "Без ОС" },
+      { diagonal_in: 14, touch: "Нет", cpu_tier: 5, cpu_vendor: "Intel", ram_gb: 16, ram_type: "DDR5", ssd_gb: 512, resolution: "1920x1200", panel_type: "IPS", weight_kg: 1.36, battery_wh: 45, charger_w: 65, ports: ["USB-A", "USB-C", "Thunderbolt 4", "HDMI", "RJ-45", "3.5mm", "SD"], wifi: "Wi-Fi 6E", camera: "FHD 1080p", fingerprint: "Да", keyboard: "РУС", os: "Без ОС" },
       [{ kind: "manufacturer", title: "Lenovo PSREF — 21SJ002AGQ", url: "https://psref.lenovo.com/Detail/2691?M=21SJ002AGQ" },
        { kind: "retailer", title: "NIX — 21SJ002AGQ", url: "https://www.nix.ru/autocatalog/notebook_lenovo/21SJ002AGQ-Noutbuk-Lenovo-Thinkbook-14-G8-IAL-Core-Ultra-5-225U-16Gb-SSD512Gb-Intel-Graphics-14-IPS-WUXGA-1920x1200_917625.html" },
        { kind: "retailer", title: "Регард — 21SJ002AGQ (порты)", url: "https://www.regard.ru/product/748892/noutbuk-lenovo-thinkbook-14-g8-ial-21sj002agq" }]),
@@ -165,5 +165,7 @@
   byId("mic-2046").conflicts = [{ key: "speed_mts", note: "Express Computer Systems: 7200 MT/s; DigiKey: 4800 MT/s" }];
   byId("hp-probook-4-g1i-14").conflicts = [{ key: "wifi", note: "один продавец указывает Wi-Fi 7, остальные — Wi-Fi 6E" }];
   byId("hiwatch-i250mb").conflicts = [{ key: "ip_rating", note: "большинство источников: IP67, один магазин: IP66" }];
+  byId("lenovo-tb14-g8").aliases = ["Lenovo ThinkBook 14 G8 IAL Ultra 5 225U/16GB/512GB", "ThinkBook 14 G8"];
+  byId("lenovo-tb16-g8").aliases = ["Lenovo ThinkBook 16 G8 IAL Ultra 5 225U/16GB/512GB", "ThinkBook 16 G8"];
   window.PARTFINDER_CATALOG = (window.PARTFINDER_CATALOG || []).concat(REAL);
 })();

@@ -122,3 +122,7 @@ footer { display:flex;justify-content:space-between;gap:15px;color:#697989;font-
 .conflicts { margin-top:14px;padding:12px 14px;border:1px solid #5a2a2e;border-radius:8px;background:rgba(255,92,92,.07); }
 .conflicts strong { font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.04em; }
 .conflicts ul { margin:8px 0 0;padding:0;list-style:none;display:grid;gap:5px;font-size:12px;color:#ffc9c9; }
+
+/* 0.11: выбор варианта */
+.pick { margin-top:10px;padding:9px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer; }
+.pick:hover { border-color:#8fb8e8; }
